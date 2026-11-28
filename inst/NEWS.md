@@ -1,6 +1,6 @@
 # NEWS
 
-Version 0.25-2, work in progress after release 0.25-1
+November 28, Version 0.25-2
  - modified functions postopNCK, maxconstant, flexpos, markflex 
    and CA_to_PCA to use their pendants from package cafast 
    (same name with _c appended), 
