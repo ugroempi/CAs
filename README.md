@@ -11,9 +11,9 @@
 - **Author**: Ulrike Groemping, BHT Berlin.
 - **License**: GPL-3
 - **Current GitHub Version**: 0.25-2
-- **Latest GitHub Release**: 0.25-1
+- **Latest GitHub Release**: 0.25-2
 - **Latest [CRAN Version](https://CRAN.R-project.org/package=CAs)**:
-  0.25
+  0.25-2
 
 Implements covering arrays, as proposed in Groemping (2025)
 [doi:10.1109/ICSTW64639.2025.10962463](https://doi.org/10.1109/ICSTW64639.2025.10962463).
