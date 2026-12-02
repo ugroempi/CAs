@@ -14,7 +14,7 @@ test_that("JE", {
   expect_equal(dim(temp), c(21, 6))
   expect_equal(dim(JE(4)), c(21, 6))
   expect_equal(dim(JE(k=6)), c(21, 6))
-  expect_equal(colSums(temp), rep(11L, 6))
+  expect_equal(colSums(temp), c(10L, rep(11L, 5)))
   expect_s3_class(temp,"ca")
   expect_equal(attr(temp, "origin"), "Johnson and Entringer")
   expect_equal(attr(temp, "comment"), "optimal for k=t+2")

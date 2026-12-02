@@ -122,6 +122,7 @@ JE <- function(t=NULL, k=NULL){
   ham <- rowSums(hilf)
   posmin <- which.min(table(ham %% 3))
   aus <- hilf[which(ham%%3==posmin-1),1:k]
+  aus <- maxconstant(aus) ## always two constant rows possible
   class(aus) <- c("ca", class(aus))
   attr(aus, "t") <- t
   attr(aus, "Call") <- Call
