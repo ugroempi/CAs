@@ -11,6 +11,8 @@
 ## Arc is a concept in projective geometry that I am not familiar with
 ##    there are two CA(5,k,2) settings and four CA(6,k,3) settings
 ##    with N < 1000000
+
+
 whichCTnormal <- setdiff(grep("CT", colbournBigFrame$Source),
                          c(grep("N-CT", colbournBigFrame$Source),
                            grep("Arc", colbournBigFrame$Source)))
@@ -245,6 +247,9 @@ powerCTcat$constr4 <- unlist(powerCTcat$constr4)
 powerCTcat$constr2[which(powerCTcat$w2==8 & powerCTcat$v==2)] <- "miscCA"
 powerCTcat$c2[which(powerCTcat$w2==8 & powerCTcat$v==2)] <- 2
 
+## Nurmela now miscCA
+powerCTcat$c1[which(powerCTcat$w1==12 & powerCTcat$v==2 & powerCTcat$constr1=="miscCA")] <- 2
+
 powerCTcat$constr3[which(powerCTcat$w3==8 & powerCTcat$v==2)] <- "miscCA"
 powerCTcat$c3[which(powerCTcat$w3==8 & powerCTcat$v==2)] <- 2
 
@@ -258,10 +263,16 @@ powerCTcat$c3[which((powerCTcat$constr3=="SCA_Busht" | powerCTcat$constr3=="fuse
   powerCTcat$v[which((powerCTcat$constr3=="SCA_Busht" | powerCTcat$constr3=="fuseBushtCA") & powerCTcat$w3<=powerCTcat$v)]
 powerCTcat$c4[which((powerCTcat$constr4=="SCA_Busht" | powerCTcat$constr4=="fuseBushtCA") & powerCTcat$w4<=powerCTcat$v)] <-
   powerCTcat$v[which((powerCTcat$constr4=="SCA_Busht" | powerCTcat$constr4=="fuseBushtCA") & powerCTcat$w4<=powerCTcat$v)]
+## JE has two constant rows
+powerCTcat$c1[which(powerCTcat$constr1=="JE")] <- 2
+powerCTcat$c2[which(powerCTcat$constr2=="JE")] <- 2
+powerCTcat$c3[which(powerCTcat$constr3=="JE")] <- 2
+powerCTcat$c4[which(powerCTcat$constr4=="JE")] <- 2
 ## t=3: TJ 15 runs (constr1) has 2 constant rows, TJ 10 runs (constr2) as well
 ## t=6: TJ has only 1 constant run in all cases
-powerCTcat$c1[which(powerCTcat$constr1=="TJ" & powerCTcat$t == 3)] <- 2
-powerCTcat$c2[which(powerCTcat$constr2=="TJ" & powerCTcat$t == 3)] <- 2
+powerCTcat$c1[which(powerCTcat$constr1=="SMOLEN" & powerCTcat$w1 %in% c(16,18))] <- 2
+powerCTcat$c2[which(powerCTcat$constr2=="SMOLEN" & powerCTcat$w2 %in% c(16,18))] <- 2
+powerCTcat$c2[which(powerCTcat$constr3=="SMOLEN" & powerCTcat$w3 %in% c(16,18))] <- 2
 powerCTcat$c4[which((powerCTcat$constr4=="SCA_Busht" | powerCTcat$constr4=="fuseBushtCA") & powerCTcat$w4<=powerCTcat$v)] <-
   powerCTcat$v[which((powerCTcat$constr4=="SCA_Busht" | powerCTcat$constr4=="fuseBushtCA") & powerCTcat$w4<=powerCTcat$v)]
 powerCTcat$c2[which(powerCTcat$constr2=="FullFactorial")] <- powerCTcat$v[which(powerCTcat$constr2=="FullFactorial")]
@@ -275,6 +286,9 @@ powerCTcat$c3[which(powerCTcat$constr3=="CK_doublingCA")] <- powerCTcat$v[which(
 ##    check if they are there - and modify cj-values
 
 ## PALEY and CS_CK have to be checked for each case
+## ZeroSum also has to be checked
+##    at present (v253), all instances are for t=3 with v=2 have two constant rows
+##    and occor in constr2 only (which is used below)
 for (i in 1:nrow(powerCTcat)){
   print(i)
   constr1 <- powerCTcat$constr1[i]
@@ -282,6 +296,7 @@ for (i in 1:nrow(powerCTcat)){
   constr3 <- powerCTcat$constr3[i]
   constr4 <- powerCTcat$constr4[i]
   t <- powerCTcat$t[i]; v <- powerCTcat$v[i]; k <- powerCTcat$w1[i]
+  if (constr2=="ZeroSum") if (t==3 & v==2) powerCTcat$c2[i] <- 2
   if (constr1=="DWYER"){
     hilf <- dwyerCA(t,k,v)
     nc <- attr(hilf, "nconstant")
@@ -397,20 +412,27 @@ which(mapply(N_powerCT, powerCTcat$t, powerCTcat$w4, powerCTcat$v)<powerCTcat$N4
 
 fivenum(powerCTcat$N)
 
-## save
-save(powerCTcat, file="C:/rtests/CAs/data/powerCTcat_v025.rda",
-     compress="xz")
+## save, if no unexpected problems
+ v253 <- powerCTcat
+  save(powerCTcat, file="C:/rtests/CAs/data/powerCTcat.rda",
+        compress="xz") ## now holds the latest
+load("C:/rtests/CAs/data/powerCTcat.rda")
+powerCTcat_old <- powerCTcat
+save(powerCTcat_old, file="C:/rtests/CAs/data/powerCTcat_v025-2.rda")
+# load("C:/rtests/CAs/data/powerCTcat_v025-3.rda")
 # save(v243, file="C:/rtests/CAs/data/powerCTcat_v024.rda",
 #      compress="xz") ## holds v243
 
-load("C:/rtests/CAsbak/powerCTcat_v0.21.rda") ## has powerCT_alt
+## load("C:/rtests/CAsbak/powerCTcat_v0.21.rda") ## has powerCT_alt
 #load("D:/rtests/CAsbak/powerCTcat_v0.18.rda") ## has v18CT
 ## the cap on claimedN can be omitted in the future
-merged <- merge(powerCTcat_alt, v243, by=c("t","k","v","Source"))
+merged <- merge(powerCTcat_old, v253, by=c("t","k","v","Source"))
 ##merged <- merge(v18CT[which(v18CT$claimedN<=1000000),], powerCTcat, by=c("t","k","v","Source"))
 merged[merged$N.x<merged$N.y,]
 dim(merged[merged$N.x>merged$N.y,])
 table(merged[merged$N.x>merged$N.y,]$constr1.x)
+
+all.equal(powerCTcat, powerCTcat_old)
 
 Ns(2,20000,6)
 Ns(4, 2197,2) ## this uses a strength 5 construction
