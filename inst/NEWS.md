@@ -1,5 +1,19 @@
 # NEWS
 
+Ongoing, work in progress since latest release
+ - added small initial versions of SMOLENcat and SMOLEN2level_CAs 
+   (and function smolenCA) with arrays that improve 
+   (or at least do not deteriorate) TJ 2-level CAs in
+   the power constructions 
+   (did not add to replaceable in TJ yet)
+ - brought the Nurmela 12 run CA into miscCAcat and included it as
+   the object ca15.2.12 (it has strength 3)
+ - modified power constructions to use those arrays 
+   (improved 8 sizes), so that power constructions might use
+   TJ implicitly via CK_doubling only
+ - changed JE to always return an array with two constant rows
+
+
 November 28, Version 0.25-2
  - modified functions postopNCK, maxconstant, flexpos, markflex 
    and CA_to_PCA to use their pendants from package cafast 
