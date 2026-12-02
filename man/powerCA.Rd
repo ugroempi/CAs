@@ -70,8 +70,8 @@ coverage(D, 3)
 
 ## a larger example
 Ns(6, 25, 2) ## way too large for so few columns
-ks(6, 5321, 2) ## would cover many more columns
-eCAN(6, 5321, 2) ## eCAN is PowerCZ
+ks(6, 4733, 2) ## would cover many more columns
+eCAN(6, 4733, 2) ## eCAN is PowerCZ
 
 }
 \references{
