@@ -3,6 +3,7 @@
 \docType{data}
 \name{ca12.2.8}
 \alias{ca12.2.8}
+\alias{ca15.2.12}
 \alias{ca26.4.15}
 \alias{ca23.4.8}
 \alias{ca30.5.7}
@@ -41,6 +42,8 @@ holds \code{k1}; \code{v} implies that \code{nconst=v}, i.e., k1=k)
 and \code{hasNA} (logical, at present, FALSE for all entries).
 .
 
+An object of class \code{ca} (inherits from \code{matrix}, \code{array}) with 15 rows and 12 columns.
+
 An object of class \code{ca} (inherits from \code{ca}, \code{matrix}, \code{array}) with 26 rows and 15 columns.
 
 An object of class \code{ca} (inherits from \code{ca}, \code{ca}, \code{ca}, \code{matrix}, \code{array}) with 23 rows and 8 columns.
@@ -57,12 +60,13 @@ An object of class \code{ca} (inherits from \code{matrix}, \code{array}) with 92
 
 An object of class \code{list} of length 7.
 
-An object of class \code{data.frame} with 23 rows and 9 columns.
+An object of class \code{data.frame} with 24 rows and 9 columns.
 }
 \source{
-\code{oa12.2.8} was created by the package author based on learning about
+\code{ca12.2.8} was created by the package author based on learning about
 its existence (with two constant rows) from Colbourn and Torres-Jimenez (2010)
 and Cohen, Colbourn and Ling (2003).\cr
+\code{ca15.2.12} is an array published in Nurmela (2004), found by tabu search.\cr
 The list \code{CohenSA} holds arrays created by Cohen via simulated annealing (personal communication).\cr
 \code{oa1728.12.6} was created by the package author using construction 2
 of Ji and Yin (2010).\cr
@@ -72,6 +76,8 @@ of the GitHub repo.
 }
 \usage{
 ca12.2.8
+
+ca15.2.12
 
 ca26.4.15
 
@@ -97,6 +103,7 @@ or as ingredients for covering array constructions
 }
 \examples{
 attributes(ca12.2.8)
+attributes(ca15.2.12)
 attributes(ca26.4.15)
 attributes(oa1728.12.6)
 attributes(oa3375.15.6)

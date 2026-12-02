@@ -4,6 +4,7 @@
 ##
 miscCAcat <- rbind(
   data.frame(t=3, k=8, v=2, N=12, fns="ca12.2.8", nconst=2, PCAstatus=8, hasNA=FALSE, comment="created from paleyCA(3,23)"),
+  data.frame(t=3, k=12, v=2, N=15, fns="ca15.2.12", nconst=2, PCAstatus=12, hasNA=FALSE, comment="found in Nurmela (2004)"),
   data.frame(t=4, k=5, v=3, N=81, fns="DoE.base::L81.3.5-1", nconst=3, PCAstatus=5, hasNA=FALSE, comment=""),
   data.frame(t=5, k=6, v=3, N=243, fns="DoE.base::L243.3.6-1", nconst=3, PCAstatus=6, hasNA=FALSE, comment=""),
   data.frame(t=5, k=12, v=3, N=729, fns="DoE.base::L729.3.12-1", nconst=3, PCAstatus=12, hasNA=FALSE, comment=""),
@@ -14,7 +15,7 @@ miscCAcat <- rbind(
   data.frame(t=2, k=3, v=6, N=36, fns="DoE.base::L36.2.8.6.3[,9:11]-1", nconst=6, PCAstatus=3, hasNA=FALSE, comment=""),
   data.frame(t=2, k=4, v=10, N=100, fns="DoE.base::L100.2.4.10.4[,5:8]-1", nconst=9, PCAstatus=3, hasNA=FALSE, comment=""),
   data.frame(t=2, k=7, v=12, N=144, fns="DoE.base::L144.12.7-1", nconst=9, PCAstatus=6, hasNA=FALSE, comment=""),
-  data.frame(t=3, k=6, v=12, N=1728, fns="oa1728.12.6", nconst=1, PCAstatus=4, hasNA=FALSE, comment=""),
+  data.frame(t=3, k=6, v=12, N=1728, fns="oa1728.12.6", nconst=12, PCAstatus=6, hasNA=FALSE, comment=""),
   data.frame(t=3, k=6, v=15, N=3375, fns="oa3375.15.6", nconst=1, PCAstatus=4, hasNA=FALSE, comment=""),
   data.frame(t=3, k=6, v=21, N=9261, fns="oa9261.21.6", nconst=1, PCAstatus=4, hasNA=FALSE, comment=""),
   data.frame(t=2, k=7, v=3, N=12, fns="CohenSA$ca12.3.7", nconst=1, PCAstatus=1, hasNA=FALSE, comment="simulated annealing Cohen"),
@@ -109,6 +110,15 @@ attr(ca12.2.8, "Call") <- NULL
 attr(ca12.2.8, "origin") <- c("from paleyCA(3,23) by making one row constant,",
                               "picking last eight columns with second row also constant,",
                               "and reducing to 12 runs via postopNCK with seed 17190")
+
+## the variant sent by Leon
+# hilf <- strsplit("000000000000 111111111111 100111101001 000011011110 101110010100 111001001101 011010111000 111111101110 101001110010 110100011010 010101110100 011111000011 110010100111 000000010001 001100101111", " ")
+hilf <- strsplit("000000000000 111111111111 000000000011 000000111101 000111000101 001011011010 010101101010 011010100001 011100010110 100110110010 101001100110 101100001001 110001010001 110010001110 111111111100", " ")
+ca15.2.12 <- CAs:::funmakefromstrings(hilf[[1]])
+class(ca15.2.12) <-  c("ca", class(ca15.2.12))
+attr(ca15.2.12, "t") <- 3
+attr(ca15.2.12, "source") <- "found in Nurmela (2004)"
+attr(ca15.2.12, "origin") <- "Tabu search"
 
 ## ca26.4.15
 hilf <- strsplit("220033101323300 030210112330122 113300232313302 003123221103122 132102303103211 101231020033333 202211323301202 203211032112311 312203001230220 321130332202130 212300123002123 332122313000332 330021223211110 303312110223010 231122010331131 321033210132201 021301003322012 01032013102⋆211 130122301222103 012032330211322 010300111121033 123013202011233 000000000000000 111111111110020 222222222220021 333333333330013", " ")
@@ -237,13 +247,10 @@ dim(oa)  # Should be 1728 x 6
 
 # DoE.base::GWLP(oa, kmax=4)  # 1   0   0   0 165
 
-oa1728.12.6 <- maxconstant(oa, one_is_enough = TRUE)
-oa1728.12.6 <- oa1728.12.6[,c(2:4,6,1,5)]
-## manually bring to PCA shape, as CA_to_PCA takes very long in spite of the obvious case
-for (i in 1:4) oa1728.12.6 <- permvals(oa1728.12.6, i, oa1728.12.6[1:12,i], 0:11)
+oa1728.12.6 <- maxconstant(oa)
 class(oa1728.12.6) <- c("ca", "oa", class(oa1728.12.6))
 attr(oa1728.12.6, "t") <- 3
-attr(oa1728.12.6, "origin") <- "Lemma 3.5 of Ji and Yin 2012"
+attr(oa1728.12.6, "origin") <- "Lemma 3.5 of Ji and Yin 2012 with subsequent maxconstant"
 attr(oa1728.12.6, "source") <- "orthogonal array (Ji-Yin)"
 attr(oa1728.12.6, "PCAstatus") <- attr(is.PCA(oa1728.12.6), "PCAstatus")
 
@@ -382,13 +389,14 @@ attr(ca23.4.8, "t") <- 2
 
 
 # save(ca12.2.8, file="d:/rtests/CAs/data/ca12.2.8.rda", compress="xz")
+# save(ca15.2.12, file="data/ca15.2.12.rda", compress = "xz")
 # save(ca23.4.8, file="d:/rtests/CAs/data/ca23.4.8.rda", compress="xz")
 # save(ca26.4.15, file="d:/rtests/CAs/data/ca26.4.15.rda", compress="xz")
 # save(ca41.6.6, file="d:/rtests/CAs/data/ca41.6.6.rda", compress="xz")
 # save(ca30.5.7, file="d:/rtests/CAs/data/ca30.5.7.rda", compress="xz")
 
-# save(oa1728.12.6, file="d:/rtests/CAs/data/oa1728.12.6.rda", compress="xz")
+# save(oa1728.12.6, file="c:/rtests/CAs/data/oa1728.12.6.rda", compress="xz")
 # save(oa3375.15.6, file="d:/rtests/CAs/data/oa3375.15.6.rda", compress="xz")
 # save(oa9261.21.6, file="d:/rtests/CAs/data/oa9261.21.6.rda", compress="xz")
 # save(CohenSA, file="d:/rtests/CAs/data/CohenSA.rda", compress="xz")
-# save(miscCAcat, file="d:/rtests/CAs/data/miscCAcat.rda", compress="xz")
+# save(miscCAcat, file="c:/rtests/CAs/data/miscCAcat.rda", compress="xz")

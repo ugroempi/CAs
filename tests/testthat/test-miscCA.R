@@ -17,7 +17,7 @@ test_that("miscCA", {
   expect_equal(length(unique(temp[6,])),1)
   ## Ji-Yin
   expect_equal(dim(temp <- miscCA(3,6,12)), c(1728, 6))
-  expect_equal(attr(temp, "PCAstatus")$k1, 4)
+  expect_equal(attr(temp, "PCAstatus")$k1, 6)
   expect_equal(dim(temp <- miscCA(3,6,15)), c(3375, 6))
   expect_equal(attr(temp, "PCAstatus")$k1, 4)
   ## Kokkaly, only for constant rows
