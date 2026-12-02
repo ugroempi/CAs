@@ -4,7 +4,7 @@ globalVariables(c("SMOLENcat", "SMOLEN2level_CAs"))
 #'
 #' The data.frame SMOLENcat supports the identification of CAs from the
 #' list SMOLEN2level_CAs or the creation of alternative arrays. It is currently
-#' very preliminary.
+#' very preliminary. The license of these arrays is CC BY 4.0.
 #'
 #' @docType data
 #'
