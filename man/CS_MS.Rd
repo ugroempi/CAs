@@ -103,11 +103,6 @@ N_CS_MS(k=8, v=6, theoretical=TRUE)  ## in this case unachievability is proven
 N_CS_MS(k=15, v=6) ## not implemented with stored cover starter
 N_CS_MS(k=15, v=6, theoretical=TRUE) ## if a cover starter is found and provided,
                                  ## 76 runs are possible with the construction
-
-try(D <- CS_MS(14, 6))  ## not implemented
-                        ## (though a starter might exist,
-                        ## but likely unattractive result)
-N_CS_MS(k=15, v=6, theoretical=TRUE) ## 76 runs possible, if suitable starter provided
 MeagherStevensStarters[["6"]][["14"]] ## trying a guess for a starter
 starter15 <- c(0,1,1,1,1,1,1,1,1,1,2,4,3,1,2)
 D <- CS_MS(15, 6, starter=starter15)
