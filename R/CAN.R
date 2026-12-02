@@ -28,6 +28,7 @@
 #' @aliases Ns_productCA
 #' @aliases N_NISTcat
 #' @aliases N_TJcat
+#' @aliases N_SMOLENcat
 #' @aliases N_WKScat
 #' @aliases N_CKRScat
 #' @aliases N_miscCAcat
@@ -43,6 +44,7 @@
 #' @aliases ks_productCA
 #' @aliases k_NISTcat
 #' @aliases k_TJcat
+#' @aliases k_SMOLENcat
 #' @aliases k_WKScat
 #' @aliases k_CKRScat
 #' @aliases k_miscCAcat
@@ -69,6 +71,7 @@
 #' @usage Ns_productCA(t=2, k, v, frozen=TRUE)
 #' @usage N_NISTcat(t, k, v)
 #' @usage N_TJcat(t, k, v)
+#' @usage N_SMOLENcat(t, k, v)
 #' @usage N_WKScat(t=6, k, v=2)
 #' @usage N_CKRScat(t, k, v)
 #' @usage N_miscCAcat(t, k, v)
@@ -189,6 +192,10 @@
 #'  catalogued array from the publicly available NIST covering array library,\cr
 #'  \code{k_NISTcat} returns the maximum column size for the requested \code{N} of a
 #'  catalogued array from the publicly available NIST covering array library,\cr
+#'  \code{N_SMOLENcat} returns the smallest run size for the requested \code{k} of a
+#'  stored array from the publicly available SMOLEN repository,\cr
+#'  \code{k_SMOLENcat} returns the maximum column size for the requested \code{N} of a
+#'  stored array from the publicly available SMOLEN repository,\cr
 #'  and \code{N_TJcat} returns the smallest run size for the requested \code{k} of a
 #'  catalogued array from the Jose Torres-Jimenez library (as of Feb 6 2025, small
 #'  selection, which is expected to grow; partly available in this package),\cr
@@ -300,7 +307,7 @@ Ns <- function(t, k, v, exclude=NULL, noderive=FALSE, nofuse=FALSE, maxfuse=NULL
                           "recBoseCA_PCA", "recBoseCA_CA", "projBoseCA",
                           "CK_doublingCA", "CK_NRB", "WKS",
                           "CS_MS", "CS_LCDST", "CS_CK", "pcaCA", "dpCA",
-                          "DWYER", "NIST","TJ", "powerCT", "miscCA",
+                          "DWYER", "NIST","TJ", "SMOLEN","powerCT", "miscCA",
                           "compositCA", "ODbasedCA", "scphfCA", "cphfCA", "add1CA",
                           "derive", "fuse", "add1"
                           ))) message("exclude contains invalid element(s)")
@@ -373,7 +380,6 @@ Ns_direct <- function(t, k, v, exclude=NULL){
     CS_CK=ifelse("CS_CK" %in% exclude, NA,N_CS_CK(t,k,v)),
     PALEY=ifelse("PALEY" %in% exclude, NA,
           N_PALEYcat(t,k,v)),
-    CAEX=ifelse("CAEX" %in% exclude, NA,N_CAEX(t,k,v)),
     CYCLOTOMY=ifelse("CYCLOTOMY" %in% exclude, NA, N_CYCLOTOMYcat(t,k,v)),
     CKRS=ifelse("CKRS" %in% exclude, NA,N_CKRScat(t,k,v)),
     RMScopiesCA=ifelse("RMScopiesCA" %in% exclude, NA,N_RMScopiesCA(t,k,v)),
@@ -396,8 +402,10 @@ Ns_direct <- function(t, k, v, exclude=NULL){
     dpCA=ifelse("dpCA" %in% exclude, NA,N_dpCA(t,k,v)),
     scphfCA=ifelse("scphfCA" %in% exclude, NA, N_scphfCA(t,k,v)),
     cphfCA=ifelse("cphfCA" %in% exclude, NA, N_cphfCA(t,k,v)),
+    SMOLEN=ifelse("SMOLEN" %in% exclude, NA, N_SMOLENcat(t,k,v)),
     powerCT=ifelse("powerCT" %in% exclude, NA,N_powerCT(t,k,v)),
  #   add1CA=ifelse("add1CA" %in% exclude, NA, N_add1(t,k,v)),
+    CAEX=ifelse("CAEX" %in% exclude, NA,N_CAEX(t,k,v)),
     TJ=ifelse("TJ" %in% exclude, NA,N_TJcat(t,k,v)),
     DWYER=ifelse("DWYER" %in% exclude, NA,N_DWYERcat(t,k,v)),
     NIST=ifelse("NIST" %in% exclude, NA,N_NISTcat(t,k,v))
@@ -722,6 +730,24 @@ N_TJcat <- function(t,k,v){
 }
 
 #' @export
+N_SMOLENcat <- function(t,k,v){
+  ## yield only an N where there is no other construction that
+  ##    yields it, i.e., where a stored CA must actually be used
+  hilf <- SMOLENcat[SMOLENcat[,"t"]==t & SMOLENcat[,"k"]>=k &
+                  SMOLENcat[,"v"]==v &
+                  !(SMOLENcat$v==2 &
+                      SMOLENcat$nameInSMOLEN2level_CAs==""),,drop=FALSE]
+  if (nrow(hilf)==0) return(NA)
+  else {
+    if (v==2){
+      ## suppress N for replaced other constructions
+      pick <- which.min(hilf$N)
+    }
+    return(min(hilf[,"N"]))
+  }
+}
+
+#' @export
 N_CAEX <- function(t=2,k,v=3){
   if (t>2 || !v==3) return(NA)
   N_TJcat(t,k,v)
@@ -835,7 +861,6 @@ ks <- function(t, N, v, frozen=TRUE){
   aus
 }
 
-
 #' @export
 k_TJcat <- function(t,N,v){
   ## only yield a non-NA result where a stored CA is needed
@@ -851,7 +876,20 @@ k_TJcat <- function(t,N,v){
       else
         message("The CA can be produced with command CAEX(",k,").")
     }
-  return(k)
+    return(k)
+  }
+}
+
+#' @export
+k_SMOLENcat <- function(t,N,v){
+  ## only yield a non-NA result where a stored CA is needed
+  hilf <- SMOLENcat[SMOLENcat[,"t"]==t & SMOLENcat[,"N"]<=N &
+                  SMOLENcat[,"v"]==v &
+                  !(SMOLENcat$v==2 & SMOLENcat$nameInSMOLEN2level_CAs==""),,drop=FALSE]
+  if (nrow(hilf)==0) return(NA)
+  else{
+    k <- max(hilf[,"k"])
+    return(k)
   }
 }
 

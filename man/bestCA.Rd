@@ -8,6 +8,7 @@
 \alias{dwyerCA}
 \alias{nistCA}
 \alias{tjCA}
+\alias{smolenCA}
 \title{Functions in support of obtaining the best uniform CA
 for a combination of t, k and v}
 \usage{
@@ -30,7 +31,9 @@ dwyerCA(t, k, v, ...)
 
 nistCA(t, k, v, ...)
 
-tjCA(t, k, v, ...)
+tjCA(t, k, v=2, ...)
+
+smolenCA(t, k, v=2, ...)
 }
 \arguments{
 \item{t}{integer: the strength}

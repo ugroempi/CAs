@@ -16,6 +16,7 @@
 \alias{Ns_productCA}
 \alias{N_NISTcat}
 \alias{N_TJcat}
+\alias{N_SMOLENcat}
 \alias{N_WKScat}
 \alias{N_CKRScat}
 \alias{N_miscCAcat}
@@ -31,6 +32,7 @@
 \alias{ks_productCA}
 \alias{k_NISTcat}
 \alias{k_TJcat}
+\alias{k_SMOLENcat}
 \alias{k_WKScat}
 \alias{k_CKRScat}
 \alias{k_miscCAcat}
@@ -69,6 +71,8 @@ Ns_productCA(t=2, k, v, frozen=TRUE)
 N_NISTcat(t, k, v)
 
 N_TJcat(t, k, v)
+
+N_SMOLENcat(t, k, v)
 
 N_WKScat(t=6, k, v=2)
 
@@ -177,6 +181,10 @@ and the corresponding source entry (Source),\cr
 catalogued array from the publicly available NIST covering array library,\cr
 \code{k_NISTcat} returns the maximum column size for the requested \code{N} of a
 catalogued array from the publicly available NIST covering array library,\cr
+\code{N_SMOLENcat} returns the smallest run size for the requested \code{k} of a
+stored array from the publicly available SMOLEN repository,\cr
+\code{k_SMOLENcat} returns the maximum column size for the requested \code{N} of a
+stored array from the publicly available SMOLEN repository,\cr
 and \code{N_TJcat} returns the smallest run size for the requested \code{k} of a
 catalogued array from the Jose Torres-Jimenez library (as of Feb 6 2025, small
 selection, which is expected to grow; partly available in this package),\cr

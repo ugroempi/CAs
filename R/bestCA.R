@@ -20,6 +20,7 @@
 #' @aliases dwyerCA
 #' @aliases nistCA
 #' @aliases tjCA
+#' @aliases smolenCA
 #'
 #' @usage bestCA(t, k, v, maxN=1000000,
 #'   fixNA=TRUE, seed=NULL, exclude=NULL,
@@ -34,7 +35,8 @@
 #' @usage wksCA(t, k, v, ...)
 #' @usage dwyerCA(t, k, v, ...)
 #' @usage nistCA(t, k, v, ...)
-#' @usage tjCA(t, k, v, ...)
+#' @usage tjCA(t, k, v=2, ...)
+#' @usage smolenCA(t, k, v=2, ...)
 #'
 #' @param t integer: the strength
 #' @param k integer: the number of columns
@@ -326,7 +328,8 @@ labelToCode <- function(label, t, k, v, ...){
   "fuseBoseCA", "fuseBushtCA",
   "recBoseCA_CA", "projBoseCA", "compositCA",
   "WKS", "CS_MS",
-  "CS_LCDST", "CS_CK", "powerCT", "DWYER", "NIST", "TJ", "CK_doublingCA",
+  "CS_LCDST", "CS_CK", "powerCT", "DWYER", "NIST", "TJ", "SMOLEN",
+  "CK_doublingCA",
   "CK_NRB","FullFactorial", "CS_CMMSSY", "ODbasedCA", "pcaCA", "dpCA",
   "scphfCA", "cphfCA"))
   if (label =="FullFactorial"){
@@ -384,6 +387,10 @@ labelToCode <- function(label, t, k, v, ...){
     ## as of June 2025, the 2-level CAs of TJ
     if (!v==2) stop('"TJ" requires v=2')
     aus <- paste0("tjCA(", t, ", ", k, ", ", v, ")")
+  }
+  if (label =="SMOLEN"){
+    if (!v==2) stop('"SMOLEN" requires v=2')
+    aus <- paste0("smolenCA(", t, ", ", k, ", ", v, ")")
   }
   if (label =="RMScopiesCA"){
     if (!t==3) stop('"RMScopiesCA" requires t=3')
@@ -451,6 +458,9 @@ labelToCode <- function(label, t, k, v, ...){
   if (label=="add1CA"){
     aus <- paste0('add1CA(', t, ', ', k, ', ', v, ')')
   }
+  if (label=="miscCA"){
+    aus <- paste0('miscCA(', t, ', ', k, ', ', v, ')')
+  }
   if (label=="powerCT"){
     aus <- paste0('powerCA(', t, ', ', k, ', ', v, ', type="CT")')
   }
@@ -475,7 +485,8 @@ CallToLabel <- function(call, ...){
                          "fuseBoseCA", "fuseBushtCA",
                          "recBoseCA_CA", "projBoseCA", "compositCA",
                          "wksCA", "CS_MS",
-                         "CS_LCDST", "CS_CK", "powerCT", "dwyerCA", "nistCA", "tjCA", "CK_doublingCA",
+                         "CS_LCDST", "CS_CK", "powerCT", "dwyerCA", "nistCA",
+                         "tjCA", "smolenCA", "CK_doublingCA",
                          "CK_NRB","ffCA", "CS_CMMSSY", "ODbasedCA", "pcaCA",
                          "dpCA", "scphfCA", "cphfCA", "add1CA", "bestCA","unknown"))
   if (call %in% c("as.matrix", "ffCA")){
@@ -483,6 +494,9 @@ CallToLabel <- function(call, ...){
   }
   if (call == "paleyCA"){
     return("PALEY")
+  }
+  if (call =="smolenCA"){
+    return("smolenCA")
   }
   if (call =="tjCA"){
     return("tjCA")
@@ -634,6 +648,25 @@ tjCA <- function(t, k, v=2, ...){
   attrs$dim[2] <- k
   attributes(aus) <- attrs
   attr(aus, "comment") <- c(attr(aus, "comment"), "called via tjCA")
+  aus
+}
+
+#'@export
+smolenCA <- function(t, k, v=2, ...){
+  Call <- sys.call()
+  if (!v==2) stop("v>2 was not yet implemented.")
+  hilf <- SMOLENcat[SMOLENcat$t>=t & SMOLENcat$v==v & SMOLENcat$k>=k,]
+  if (nrow(hilf)==0) stop("there is no suitable array in SMOLEN2level_CAs")
+  N <- min(hilf$N)
+  hilf <- hilf[which.min(hilf$N),,drop=FALSE]
+  N <- hilf$N  ## should not be necessary, just to be safe
+  kneeded <- hilf$k
+  tachieved <- hilf$t
+  nam <- hilf$nameInSMOLEN2level_CAs
+  aus <- SMOLEN2level_CAs[[nam]][,1:k]
+  attr(aus, "origin") <- "Smolen repository, December 2026"
+  attr(aus, "t") <- tachieved
+  attr(aus, "Call") <- Call
   aus
 }
 
