@@ -170,6 +170,7 @@ markflex <- function(D, t, fixrows=0, verbose=0, nocafast=FALSE, ...){
   }
 
   if (requireNamespace("cafast") && !nocafast){
+    message("using cafast::markflex_c")
     aus <- cafast::markflex_c(D, t, fixrows=fixrows)
     return(finalize_markflex(aus, attr(aus, "rowOrder")))
   }
