@@ -1,9 +1,10 @@
-globalVariables(c("CYCLOTOMYcat", "PALEYcat", "rmsCOPIEScat"))
+globalVariables(c("CYCLOTOMYcat", "PALEYcat", "rmsCOPIEScat", "CYCSHIFTcat", "CYCSHIFT_shifts", "CYCSHIFT_consts"))
 
 #' Data for mathematical constructions
 #'
-#' The data.frames CYCLOTOMYcat and PALEYcat support the identification of valid
-#' scenarii for use of the respective constructions, and the actual implementation.
+#' The data.frames CYCLOTOMYcat, CYCSHIFTcat and PALEYcat support the identification of valid
+#' scenarii for use of the respective constructions, and the actual implementation. The lists
+#' CYCSHIFT_shifts and CYCSHIFT_consts support the automatic CYCSHIFT constructions.
 #'
 #' @docType data
 #'
@@ -15,6 +16,13 @@ globalVariables(c("CYCLOTOMYcat", "PALEYcat", "rmsCOPIEScat"))
 #' and the code for the workhorse function that the interface function \code{\link{cyclotomyCA}}
 #' will use.
 #'
+#' \code{CYCSHIFTcat} is a data.frame in 13 rows
+#' with columns \code{t} (strength),
+#' \code{k} (number of CA columns), \code{v} (number of levels), \code{N} (number of CA rows),
+#' \code{Source} for the source entry in the Colbourn table and
+#' \code{claimedN} for the claimed size in the Colbourn table, which is
+#' in one case different from the achieved size.
+#'
 #' \code{PALEYcat} is a data.frame in 178 rows with columns \code{t} (strength),
 #' \code{k} (number of CA columns), \code{v} (number of levels), \code{N} (number of CA rows),
 #' \code{q} (prime or prime power behind the construcion), and \code{nconst} (number of constant
@@ -23,11 +31,15 @@ globalVariables(c("CYCLOTOMYcat", "PALEYcat", "rmsCOPIEScat"))
 #' \code{paley_mat}, if necessary with rows added or removed, will be used by
 #' the interface function \code{\link{paleyCA}}.
 #'
+#' \code{CYCSHIFT_shifts} and \code{CYCSHIFT_consts} are hierarchical lists
+#' with highest level for strength t, next level for number of levels v,
+#' and last level for number of columns k. They hold the additive shift
+#' constants and the constant row to add.
+#'
 #' @source
 #' The reference for the cyclotomy construction is Colbourn (2010).
 #' Some parameters in the paper were found to be wrong. Thus,
-#' the parameters in \code{CYCLOTOMYcat} are from the Colbourn tables,
-#' where hope is that they are correct.\cr
+#' the parameters in \code{CYCLOTOMYcat} are from the Colbourn tables.\cr
 #' One instance from the Colbourn tables was removed,
 #' as its apparent underlying q is not a prime,
 #' but 13*229 so that either a different construction was used
@@ -36,10 +48,11 @@ globalVariables(c("CYCLOTOMYcat", "PALEYcat", "rmsCOPIEScat"))
 #' erroneous construction 3a underlying the run size in the Colbourn tables
 #' (thanks to Christopher Smolen for highlighting the coverage violation).\cr
 #' The cases that were checked
-#' were found correct. It was not possible with the
-#' available computing resources to check the actual coverage for
-#' large cases, and sources apart from the Colbourn tables were neither
-#' found for many of the arrays.
+#' were found correct. Meanwhile, all instances were checked.
+#'
+#' A reference for the cyclotomy shift construction wasn't found. Its principle
+#' was explained in a personal communication by Charles Colbourn. The parameters
+#' were inferred from the Colbourn tables and made specific (human) trial and error.
 #'
 #' The reference for Paley type constructions is Colbourn (2015),
 #' and the constructions were taken from there.
@@ -111,7 +124,7 @@ globalVariables(c("CYCLOTOMYcat", "PALEYcat", "rmsCOPIEScat"))
 #'
 #' @section Details:
 #' For more details, see also the documentation of functions
-#' \code{\link{paleyCA}}, \code{\link{cyclotomyCA}} and \code{\link{RMScopiesCA}}.
+#' \code{\link{paleyCA}}, \code{\link{cyclotomyCA}}, \code{\link{cycshiftCA}} and \code{\link{RMScopiesCA}}.
 #'
 #' @references Colbourn (2010), Colbourn (2015), Raaphorst, Moura and Stevens (2014)
 #'
@@ -124,6 +137,17 @@ globalVariables(c("CYCLOTOMYcat", "PALEYcat", "rmsCOPIEScat"))
 #' head(CYCLOTOMYcat)
 #' tail(CYCLOTOMYcat)
 #' xtabs(~ t + v, CYCLOTOMYcat)
+#'
+#' head(CYCSHIFTcat)
+#' xtabs(~ t + v, CYCSHIFTcat)
+#'
+#' ## constant rows to be added for strength 4 designs in 3 levels
+#' CYCSHIFT_consts[["4"]][["3"]]
+#'
+#' ## shifts to be used for strength 4 in 6 levels
+#' CYCSHIFT_shifts[["4"]][["6"]]
+#' ## note: 0 is not in there, i.e., the unshifted cyclotomic array
+#' ##       is not among the stacked arrays
 #'
 #' ## the following is not tested because of run times
 #' ## in CRAN checks
@@ -149,6 +173,15 @@ globalVariables(c("CYCLOTOMYcat", "PALEYcat", "rmsCOPIEScat"))
 
 #'@rdname DataForMathematical
 "CYCLOTOMYcat"
+
+#'@rdname DataForMathematical
+"CYCSHIFTcat"
+
+#'@rdname DataForMathematical
+"CYCSHIFT_shifts"
+
+#'@rdname DataForMathematical
+"CYCSHIFT_consts"
 
 #'@rdname DataForMathematical
 "rmsCOPIEScat"

@@ -23,6 +23,7 @@
 \alias{N_DWYERcat}
 \alias{N_PALEYcat}
 \alias{N_CYCLOTOMYcat}
+\alias{N_CYCSHIFTcat}
 \alias{N_CAEX}
 \alias{N_recBoseCA}
 \alias{N_projBoseCA}
@@ -39,6 +40,7 @@
 \alias{k_DWYERcat}
 \alias{k_PALEYcat}
 \alias{k_CYCLOTOMYcat}
+\alias{k_CYCSHIFTcat}
 \alias{k_CAEX}
 \alias{k_fuseBoseCA}
 \alias{k_SCA_Busht}

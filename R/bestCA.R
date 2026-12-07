@@ -323,7 +323,7 @@ labelToCode <- function(label, t, k, v, ...){
   }
   ## label must correspond to the label used in function Ns
   stopifnot(label %in% c("KSK","JE","ZeroSum","PALEY",
-  "CAEX", "CYCLOTOMY", "CKRS", "RMScopiesCA",
+  "CAEX", "CYCLOTOMY", "CYCSHIFT", "CKRS", "RMScopiesCA",
   "miscCA", "recBoseCA_PCA", "SCA_Busht",
   "fuseBoseCA", "fuseBushtCA",
   "recBoseCA_CA", "projBoseCA", "compositCA",
@@ -409,6 +409,9 @@ labelToCode <- function(label, t, k, v, ...){
   if (label=="CYCLOTOMY"){
     aus <- paste0("cyclotomyCA(", t, ", ", k, ", ", v, ")")
   }
+  if (label=="CYCSHIFT"){
+    aus <- paste0("cycshiftCA(", t, ", ", k, ", ", v, ")")
+  }
   if (label=="CKRS"){
     aus <- paste0("ckrsCA(", t, ", ", k, ", ", v, ")")
   }
@@ -480,7 +483,7 @@ CallToLabel <- function(call, ...){
   if ("try-error" %in% class(call)) call <- "unknown"
   ## label must correspond to the label used in function Ns
   stopifnot(call %in% c("KSK","paleyCA",
-                         "CAEX", "cyclotomyCA", "ckrsCA", "RMScopiesCA",
+                         "CAEX", "cyclotomyCA", "cycshiftCA", "ckrsCA", "RMScopiesCA",
                          "miscCA", "recBoseCA_PCA", "SCA_Busht",
                          "fuseBoseCA", "fuseBushtCA",
                          "recBoseCA_CA", "projBoseCA", "compositCA",
@@ -503,6 +506,9 @@ CallToLabel <- function(call, ...){
   }
   if (call=="cyclotomyCA"){
     return("CYCLOTOMY")
+  }
+  if (call=="cycshiftCA"){
+    return("CYCSHIFT")
   }
   if (call=="ckrsCA"){
     return("CKRS")
