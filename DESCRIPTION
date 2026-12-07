@@ -5,7 +5,8 @@ Version: 0.25-3
 Authors@R: c(person(given = "Ulrike",
                     family = "Groemping",
                     role = c("aut", "cre"),
-                    email = "ulrike.groemping@bht-berlin.de"),
+                    email = "ulrike.groemping@bht-berlin.de",
+                    comment = c(ORCID = "0000-0001-8567-6883")),
              person(given = "Mickael",
                     family = "Bergeron", 
                     role = "ctb"))

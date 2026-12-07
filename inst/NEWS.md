@@ -6,13 +6,15 @@ Ongoing, work in progress since latest release
    (or at least do not deteriorate) TJ 2-level CAs in
    the power constructions 
    (did not add to replaceable in TJ yet)
+ - added all primes up to 10099 to primedat (which sits in sysdata.rda)
+ - added cyclotomy shift construction (cycshiftCA) with its Ns etc.
  - brought the Nurmela 12 run CA into miscCAcat and included it as
    the object ca15.2.12 (it has strength 3)
  - modified power constructions to use those arrays 
    (improved 8 sizes), so that power constructions might use
    TJ implicitly via CK_doubling only
  - changed JE to always return an array with two constant rows
-
+ - added the ORCID to the description
 
 November 28, Version 0.25-2
  - modified functions postopNCK, maxconstant, flexpos, markflex 
