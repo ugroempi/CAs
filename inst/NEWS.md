@@ -15,6 +15,7 @@ Ongoing, work in progress since latest release
    TJ implicitly via CK_doubling only
  - changed JE to always return an array with two constant rows
  - added the ORCID to the description
+ - bug fix: fixed typo in origin for cphfCA (was Walker, now Wagner)
 
 November 28, Version 0.25-2
  - modified functions postopNCK, maxconstant, flexpos, markflex 

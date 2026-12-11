@@ -123,7 +123,7 @@ cphfCA <- function(t, k, v, start0=TRUE, ...){
   aus <- aus[,1:k]
   class(aus) <- c("ca", class(aus))
   attr(aus, "Call") <- Call
-  attr(aus, "origin") <- "Walker Colbourn Simos 2022 CPHF"
+  attr(aus, "origin") <- "Wagner Colbourn Simos 2022 CPHF"
   attr(aus, "t") <- zeile$t
   aus
 }
