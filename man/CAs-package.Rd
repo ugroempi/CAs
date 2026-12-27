@@ -23,7 +23,15 @@ Smolen tables (Smolen 2026) (internal object \code{smolenBigFrame}),
 which hold the status of Christopher Smolen's newly-introduced tables at the time of loading
 the package (if an internet connection is availabe, \code{NULL} othewise).
 A strategy for handling the dynamically-developing situation around covering array
-tables will have to be developed.
+tables will have to be developed. The current plan is to occasionally update
+an internally-stored object and continue to load the current state at package load time.
+The Smolen repository also offers lower bounds for uniform covering arrays, which
+are included into the package als \code{\link{LBsCAN}} for the stable version
+and \code{LBsCANcurrent} for the internal version loaded at package load.
+Functions \code{\link{eCAN}}, \code{\link{eCAK}} and \code{\link{lower_bound_CA}}
+query the tables. \code{\link{lower_bound_CA}} also uses the bounds for fixed level
+CAs for deriving bounds for mixed level CAs; these bounds are used in mixed level
+post-processing in \code{\link{postopNCK}}.
 
 All references of the package are listed in this file and referenced from the other documentation files.
 
@@ -51,6 +59,7 @@ So far, the following constructions for uniform CAs have been implemented:
 \item orthogonal arrays from a Bose (1938) or Bush (1952) construction in functions \code{\link{SCA_Bose}} and \code{\link{SCA_Busht}}; the latter does one more column for strength 3 with \code{q} a power of 2, according to the Sherwood, Martirosyan and Colbourn (2006) example for the usage of permutation vectors.
 \item constructions based on cyclotomy (Colbourn 2010) in function \code{\link{cyclotomyCA}} for practitioners (based on arrays listed in the Colbourn tables), and function \code{\link{cyc}} for experts who know which prime power and construction type to request for which strength.
 \item the "cyclotomy shift" construction, which is also based on cyclotomy and works by combining more than one but not all additive shifts of the cyclotomic base matrix, potentially with added constant rows.
+\item very competitive strength 3 CAs in k=2v columns at v levels for v=3,4,5 (\code{\link{CK_NRB}}) and v=4,6,10,12,14,16,22,24 (\code{\link{jlCA}}); the arrays for v=4 have the same size and may be isomorphic (was not checked)
 \item Chateauneuf and Kreher (2002) doubling in function \code{\link{CK_doublingCA}} (workhorse function \code{\link{CK_doubling}})
 \item strength 3 CAs for v=3,4,5 with up to 2v columns in 33, 88 or 185 runs (\code{\link{miscCA}})
 \item strength 3 CAs for v=q+1 with q a prime power, and k<=v, based on augmenting an ordered design with further runs (Cohen, Colbourn and Ling 2003 and 2008)
@@ -70,11 +79,12 @@ So far, the following constructions for uniform CAs have been implemented:
 \item the strength 2 cover starter construction by Lobb et al. (2012) which works similarly to Meagher and Stevens (2005) but fix one or more symbols using the additive group on the non-fixed symbols (function \code{\link{CS_LCDST}})
 \item the strength 2 cover starter construction by Colbourn et al. (2006) which is simpler than Meagher and Stevens (2005) and allows a recursive product construction (function \code{\link{CS_CMMSSY}})
 \item the 2-level cover starter construction by Colbourn and Keri (2009), which creates strength 4, 5, and 6 CAs and is also closely related to the Paley type construction of Colbourn (2015)
+\item a general group-based covering array construction function \code{\link{groupshiftCA}}, which implements diverse cover starter constructions that combine a group action on the column numbers with a group action on the array elements, and possibly add a column, keep a single column fixed, or add constant rows
 \item direct product construction for strength 2 CAs in function \code{\link{productCA}}, with generalizations for slightly reducing the number of runs
 \item product construction for strength 2 PCAs in \code{\link{productPCA}}, proposed by Colbourn et al. (2006), improved by Colbourn and Torres-Jimenez (2013); automated in function \code{\link{dpCA}} based on some ingredients; the construction is behind various current best CAs of the Colbourn tables, which are not yet achieved by the package.
 \item adding a column, as detailed in Theorem 3.2 of Colbourn et al. (2010, CKRS)
 \item composition of arrays, i.e., cross product of levels for arbitrary strength (e.g., Theorem 2.8 of Zhang et al. 2014), \code{\link{crossCAs}}; automated in function \code{\link{pcaCA}} based on some ingredients
-\item the CA EXtender for strength 2 3-level CAs (Torres-Jimenez, Acevedo-Juarez and Avila-George 2021), which yields the current best arrays for all scenarii (but, contrary to the 2-level case, these arase not theoretically optimal and might improve in the future) in function \code{\link{CAEX}}.
+\item the CA EXtender arrays for strength 2 3-level CAs in function \code{\link{CAEX}} (Torres-Jimenez, Acevedo-Juarez and Avila-George 2021), which at the time of creation yielded the current best arrays for all scenarii, but have meanwhile been overtaken in some cases.
 \item identification of flexible values as in Colbourn and Torres-Jimenez (2013), and the Nayeri et al. (2013) postprocessing in function \code{\link{postopNCK}}
 }
 
@@ -111,7 +121,10 @@ These functions are limited to SeqCAs for relatively small numbers of columns an
 The constructions are based on various catalogue objects and occasional arrays that can be inspected by expert users,
 but are mainly meant to be used by the package functions:
 \itemize{
-\item \code{\link{colbournBigFrame}},
+\item \code{\link{colbournBigFrame}} for the legacy Colbourn tables,
+\item \code{\link{LBsCAN}} for lower bounds of uniform covering array numbers,
+\item \code{smolenBigFrame} and \code{LBsCANcurrent} as internal objects loaded at package load time,
+for the current state of upper and lower bounds for covering array numbers,
 \item \code{\link{CAEX_CAs}} and \code{\link{CAEX_lineages}},
 \item \code{\link{TJcat}} and \code{\link{TJ2level_CAs}},
 \item \code{\link{powerCTcat}},
@@ -123,6 +136,7 @@ but are mainly meant to be used by the package functions:
 \item \code{\link{CMMSSYCombis}} and \code{\link{CMMSSYStarters}},
 \item \code{\link{LCDSTCombis}} and \code{\link{LCDSTStarters}},
 \item \code{\link{ColbournKeriCombis}} and \code{\link{ColbournKeriStarters}},
+\item \code{\link{groupshiftCombis}}, \code{\link{groupshiftStarters}} and \code{\link{groupshiftSpecials}},
 \item \code{\link{CKRScat}} and \code{\link{CKRS_CAs}},
 \item \code{\link{WKScat}}, \code{\link{WKS_CAs}},
 \item \code{\link{PALEYcat}}, \code{\link{CYCLOTOMYcat}},
@@ -227,11 +241,13 @@ NIST Covering Array Tables (last modified 2008, accessed 12 Jan 2025). \url{http
 
 Raaphorst, S., Moura, L. and Stevens, B. (2014). A construction for strength-3 covering arrays from linear feedback shift register sequences. Designs, Codes and Cryptography 73, 949-968. https://doi.org/10.1007/s10623-013-9835-2
 
+RuffledZest (2026). https://github.com/RuffledZest/covering-arrays (accessed December 27, 2026).
+
 Sherwood, G.B., Martirosyan, S.S., Colbourn, C.J. (2006). Covering arrays of higher strength from permutation vectors. J. of Combinatorial Designs 14, 202-213. https://doi.org/10.1002/jcd.20067
 
 Sherwood, G.B. (2008). Optimal and near-optimal mixed covering arrays by column expansion. Discrete Mathematics 308, 6022-6035. https://doi.org/10.1016/j.disc.2007.11.021
 
-Smolen, C.P.B. (2026). A provenance-tracked table of best-known covering array sizes. https://github.com/chrispbsmolen/ca-tools/blob/main/table/README.md.
+Smolen, C.P.B. (2026). Best-known covering arrays, with evidence. https://coveringarraytools.org.
 
 Stevens, B., Ling, A. and Mendelsohn, E. (2002). A Direct Construction of Transversal Covers Using Group Divisible Designs. Ars Combinatoria 63, 145-159.
 

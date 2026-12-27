@@ -303,7 +303,8 @@ Ns <- function(t, k, v, exclude=NULL, noderive=FALSE, nofuse=FALSE, maxfuse=NULL
   if (is.null(maxfuse)) maxfuse <- default_maxfuse(v)
   if (!is.null(exclude)) stopifnot(is.character(exclude))
   exclude <- setdiff(exclude, "eCAN")  ## eCAN cannot be excluded
-  if (!all(exclude %in% c("KSK","JE","ZeroSum","PALEY", "CAEX", "CYCLOTOMY", "CYCSHIFT",
+  if (!all(exclude %in% c("KSK","JE","ZeroSum","PALEY", "CAEX",
+                          "CYCLOTOMY", "jlCA", "CYCSHIFT", "groupshiftCA",
                           "CKRS", "RMScopiesCA",
                           "SCA_Busht", "fuseBoseCA", "fuseBushtCA",
                           "recBoseCA_PCA", "recBoseCA_CA", "projBoseCA",
@@ -383,7 +384,9 @@ Ns_direct <- function(t, k, v, exclude=NULL){
     PALEY=ifelse("PALEY" %in% exclude, NA,
           N_PALEYcat(t,k,v)),
     CYCLOTOMY=ifelse("CYCLOTOMY" %in% exclude, NA, N_CYCLOTOMYcat(t,k,v)),
+    jlCA=ifelse("jlCA" %in% exclude, NA, N_jlCA(t,k,v)),
     CYCSHIFT=ifelse("CYCSHIFT" %in% exclude, NA, N_CYCSHIFTcat(t,k,v)),
+    groupshiftCA=ifelse("groupshiftCA" %in% exclude, NA, N_groupshiftCA(t,k,v)),
     CKRS=ifelse("CKRS" %in% exclude, NA,N_CKRScat(t,k,v)),
     RMScopiesCA=ifelse("RMScopiesCA" %in% exclude, NA,N_RMScopiesCA(t,k,v)),
  #   SCA_Busht=ifelse("SCA_Busht" %in% exclude, NA,N_SCA_Busht(t,k,v)),
@@ -795,7 +798,7 @@ N_CYCLOTOMYcat <- function(t,k,v){
   else return(min(hilf[,"N"]))
 }
 
-## obtain size of CYCLOTOMY catalogue entry
+## obtain size of CYCLOTOMY shift entry
 #' @export
 N_CYCSHIFTcat <- function(t,k,v){
   hilf <- CYCSHIFTcat[CYCSHIFTcat[,"t"]==t & CYCSHIFTcat[,"k"]>=k &
@@ -841,6 +844,8 @@ ks <- function(t, N, v, frozen=TRUE){
     CAEX=k_CAEX(t,N,v),
     CK_NRB=k_CK_NRB(t,N,v),
     CYCLOTOMY=k_CYCLOTOMYcat(t,N,v),
+    CYCSHIFT=k_CYCSHIFTcat(t,N,v),
+    jlCA=k_jlCA(t,N,v),
     CKRS=k_CKRScat(t,N,v),
     RMScopiesCA=k_RMScopiesCA(t,N,v),
     miscCA=k_miscCAcat(t,N,v),
@@ -978,7 +983,7 @@ k_CYCLOTOMYcat <- function(t,N,v){
 
 #' @export
 k_CYCSHIFTcat <- function(t,N,v){
-  hilf <- CYCSHIFTcat[CYCSHIFTcat[,"t"]==t & CYCSHIFTcat[,"N"]<=N & CYCLOTOMYcat[,"v"]==v,,drop=FALSE]
+  hilf <- CYCSHIFTcat[CYCSHIFTcat[,"t"]==t & CYCSHIFTcat[,"N"]<=N & CYCSHIFTcat[,"v"]==v,,drop=FALSE]
   if (nrow(hilf)==0) return(NA)
   else return(max(hilf[,"k"]))
 }

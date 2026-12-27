@@ -15,6 +15,25 @@ Ongoing, work in progress since latest release
    TJ implicitly via CK_doubling only
  - changed JE to always return an array with two constant rows
  - added the ORCID to the description
+ - added Nelson and Yuan starters to LCDSTStarters and corresponding rows to 
+   LCDSTCombis
+ - fixed the 2,51,20 row for LCDSTStarters (combined a 1,1 into 11 
+   by human pattern recognition guessing); run size at present not better than 
+   for k=54 because the ingredient bestCA(2,51,6) is worse than possible
+ - modified createCS_LCDST to take the best CA for f>2 (i.e., no longer rely on 
+   CAEX for f=3), and to also allow fuse and derive for this purpose
+ - modified N_CS_LCDST to always rely on current best N instead of 
+   the combis file for ingredients with f>2
+ - created initial version of new groupshiftCA for general starter constructions 
+   that also accommodates block constructions like that by 
+   Smolen for 3,56,2 and 3,58,2, and constructions that need constant rows added, 
+   constructions with a single fixed column, 
+   as well as constructions to which a column can be added after stacking the 
+   derived arrays; this works well for standard cases (good ones by RuffledZest), 
+   but needs to be checked with more ingredients than are currently included
+   for complex situations
+ - implemented the construction that was contributed by Jayden Ling 
+   to the Smolen repository 
  - bug fix: fixed typo in origin for cphfCA (was Walker, now Wagner)
 
 November 28, Version 0.25-2

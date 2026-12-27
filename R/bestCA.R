@@ -323,7 +323,7 @@ labelToCode <- function(label, t, k, v, ...){
   }
   ## label must correspond to the label used in function Ns
   stopifnot(label %in% c("KSK","JE","ZeroSum","PALEY",
-  "CAEX", "CYCLOTOMY", "CYCSHIFT", "CKRS", "RMScopiesCA",
+  "CAEX", "CYCLOTOMY", "jlCA","CYCSHIFT", "groupshiftCA", "CKRS", "RMScopiesCA",
   "miscCA", "recBoseCA_PCA", "SCA_Busht",
   "fuseBoseCA", "fuseBushtCA",
   "recBoseCA_CA", "projBoseCA", "compositCA",
@@ -355,6 +355,10 @@ labelToCode <- function(label, t, k, v, ...){
   if (label =="PALEY"){
     if (!v==2) stop('"PALEY" requires v=2')
     aus <- paste0("paleyCA(", t, ", ", k, ")")
+  }
+  if (label == "jlCA"){
+    if (!t==3) stop('"jlCA" requires t=3')
+    aus <- paste0("jlCA(", k, ",", v, ")")
   }
   if (label =="fuseBoseCA"){
     aus <- paste0("fuseBoseCA(",k, ", ", v, ", ...)")
@@ -411,6 +415,9 @@ labelToCode <- function(label, t, k, v, ...){
   }
   if (label=="CYCSHIFT"){
     aus <- paste0("cycshiftCA(", t, ", ", k, ", ", v, ")")
+  }
+  if (label=="groupshiftCA"){
+    aus <- paste0("groupshiftCA(", t, ", ", k, ", ", v, ")")
   }
   if (label=="CKRS"){
     aus <- paste0("ckrsCA(", t, ", ", k, ", ", v, ")")
@@ -483,7 +490,8 @@ CallToLabel <- function(call, ...){
   if ("try-error" %in% class(call)) call <- "unknown"
   ## label must correspond to the label used in function Ns
   stopifnot(call %in% c("KSK","paleyCA",
-                         "CAEX", "cyclotomyCA", "cycshiftCA", "ckrsCA", "RMScopiesCA",
+                         "CAEX", "cyclotomyCA", "jlCA",
+                         "cycshiftCA", "groupshiftCA", "ckrsCA", "RMScopiesCA",
                          "miscCA", "recBoseCA_PCA", "SCA_Busht",
                          "fuseBoseCA", "fuseBushtCA",
                          "recBoseCA_CA", "projBoseCA", "compositCA",
