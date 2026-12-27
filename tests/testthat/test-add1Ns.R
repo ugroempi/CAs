@@ -27,7 +27,7 @@ test_that("bestCA builds add1 designs of the announced size with ingredient", {
 
 test_that("bestCA records the ingredient of an add1 design", {
   ex <- c("DWYER", "NIST", "CKRS", "scphfCA", "cphfCA", "CK_doublingCA",
-          "RMScopiesCA", "fuse", "derive")
+          "RMScopiesCA", "fuse", "derive", "groupshiftCA")
   D <- bestCA(3, 7, 3, exclude=ex)
   expect_identical(attr(D, "constr"), "CK_NRB:add1")
   expect_identical(attr(D, "ingredients")$source[c("constr", "t", "k", "v")],

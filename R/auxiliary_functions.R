@@ -178,7 +178,7 @@ cycvec <- function(v, q, gf=NULL, primitive=NULL, dropmod1check=FALSE){
   xstart%%v
 }
 
-circular <- function(vec){
+circular <- function(vec, move=1){
   ## matrix of cyclic permutations
   ## used in createCS_MS, createCS_CMMSSY, createCS_LCDST
   k <- length(vec)
@@ -187,7 +187,7 @@ circular <- function(vec){
   aus[,1] <- hilf
   if (k>1)
   for (i in 2:k){
-    hilf <- c(hilf[k], hilf[1:(k-1)])
+    hilf <- c(hilf[(k-move+1):k], hilf[1:(k-move)])
     aus[,i] <- hilf
   }
   aus
@@ -819,5 +819,13 @@ Double <- function(M) rbind(cbind(0,M), 1-(cbind(0,M)))
 ## from Chateauneuf and Kreher 2002
 ## AGL(2, q) is the set of functions f: x ->  ax + b with a,
 ##                                   b from GF(q) and a non-zero
-AGL2 <- function(x, q, a, b) (a*x + b)%%q
+AGL2 <- function(x, q, a, b, gftype="2018"){
+  stopifnot(q %in% primedat$q)
+  if (q %in% primes::primes) return((a*x + b)%%q)
+  gf <- mygf(q, type=gftype)
+  len <- length(x)
+  hilf <- .RMS_gf_plus(.RMS_gf_times(rep(a,len),x,gf), rep(b,len), gf)
+  dim(hilf) <- dim(x)
+  hilf
+}
 ## for reaching the entire group, a from 1:(q-1) and b from 0:(q-1)
