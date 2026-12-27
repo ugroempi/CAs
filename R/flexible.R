@@ -435,7 +435,7 @@ postopNCK <- function(D, t, fixrows=0, verbose=0, outerRetry = NULL, outerMaxnoc
   ## proceed without cafast, if that is unavailable or suppressed
 
   ## lower bound for the run size
-  bound <- prod(sort(levs, decreasing = TRUE)[1:t])
+  bound <- lower_bound_CA(t, k, levs)
   if (nrow(D)==bound){
     message("D is already optimal")
     return(D)
