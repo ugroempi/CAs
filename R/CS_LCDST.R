@@ -18,7 +18,7 @@
 #'
 #' @usage CS_LCDST(k, v, start0=TRUE, starter=NULL, ...)
 #' @usage SCA_LCDST(k, v, start0=TRUE, starter=NULL, ...)
-#' @usage N_CS_LCDST(t=2, k, v)
+#' @usage N_CS_LCDST(t=2, k, v, raw=TRUE, theoretical=FALSE, frozen=TRUE)
 #' @usage k_CS_LCDST(t=2, N, v)
 #'
 #' @param k number of factors
@@ -28,6 +28,9 @@
 #' This may be useful for cases with k larger than implemented in the stored cover starters.\cr
 #' CAUTION: Responsibility for achieving the coverage rests with the user, please check!
 #' @param t requested strength (must be 2, added of unified interface with other N_ and k_ functions)
+#' @param raw logical; if FALSE, attaches ingredient information to the returned size, where relevant
+#' @param theoretical logical, request best achievable run size for best-known upper bound ingredient size
+#' @param frozen logical, relevant only for \code{theoretical=TRUE}: should the frozen \code{\link{eCAN}} value be used?
 #' @param N affordable number of runs
 #' @param ... currently not used
 #'
@@ -135,9 +138,8 @@ CS_LCDST <- function(k, v, start0=TRUE, starter=NULL, ...){
   attr(aus, "f") <- f
   attr(aus, "Call") <- Call
   if (!is.null(ingredients)) attr(aus, "ingredients") <- ingredients
-  if (f>1)
-  hilf <- Ns(2,k,f, noderive=TRUE, nofuse=TRUE, noadd1=TRUE)
-  if (f>3){
+  if (f > 1){
+    hilf <- Ns(2,k,f, noadd1=TRUE)
     attr(aus, "method_D-for-f") <- names(hilf)[
                              which.min(hilf[-length(hilf)])]
     attr(aus, "Date") <- Sys.Date()
@@ -155,7 +157,7 @@ SCA_LCDST <- function(k, v, start0=TRUE, starter=NULL, ...){
 
 ## the N and k functions
 #' @export
-N_CS_LCDST <- function(t=2, k, v){
+N_CS_LCDST <- function(t=2, k, v, raw=TRUE, theoretical=FALSE, frozen=TRUE){
   if (!t==2 || v==2) return(NA)
   if (v == 2) stop(paste0("For v=2, use function KSK .\n It yields the optimum run size, which is ", N_KSK(k), "."))
   ## checks
@@ -165,9 +167,30 @@ N_CS_LCDST <- function(t=2, k, v){
   hilf <- LCDSTCombis[LCDSTCombis[,"v"]==v &
                       LCDSTCombis[,"k"]>=k,,drop=FALSE]
   if (nrow(hilf)==0) return(NA)
+  ## restrict hilf to promising cases
+  startfrom <- (hilf$v-hilf$f)*hilf$k
+  hilf <- hilf[which(hilf$k==min(hilf$k) | startfrom==min(startfrom)),,drop=FALSE]
   # would be a solution if N were eCAN-based
   # if (hilf[1,"f"]==4) return(hilf[1,"N"] + bestN(2,k,4)-eCAN(2,k,4)$CAN)
-  min(hilf[,"N"])
+
+  ## run size of ingredient for f levels in k columns
+  ## f=1: 1; f=2: from KSK; f>2: current best, may change;
+  if (theoretical)
+    curNs <- sapply(hilf$f, function(obj) if (obj==1) return(1) else
+                                                 eCAN(2,k,obj, frozen=frozen)$CAN)
+  else
+    curNs <- sapply(hilf$f, function(obj) if (obj==1) return(1) else
+                                                 bestN(2,k,obj, noadd1 = TRUE))
+  ## (v-f)*k + unname(B <- bestNvec(k,f))
+  nams <- names(curNs)
+  cursizes <- (v-hilf$f)*hilf$k + curNs
+  aus <- min(cursizes)
+  if (!theoretical && !raw){
+    ## attach the construction information, if requested
+    pos <- which.min(cursizes)
+    if (hilf$f[pos] > 1) attr(aus, "ingredient") <- list(constr=nams[pos], f=hilf$f[pos], k=hilf$k[pos])
+  }
+  aus
 }
 
 #' @export
@@ -222,9 +245,9 @@ createCS_LCDST <- function(starter, v, G, ...){
   ## now interactions among fixed points
   if (f==1) mat <- rbind(mat, v-1)
   if (f==2) mat <- rbind(mat, KSK(k=k) + v - f)
-  if (f==3) mat <- rbind(mat, CAEX(k=k) + v - f)
-  if (f>3){
-    D <- bestCA(2,k,f, noderive=TRUE, nofuse=TRUE, noadd1=TRUE)
+  ## if (f==3) mat <- rbind(mat, CAEX(k=k) + v - f)
+  if (f>2){
+    D <- bestCA(2,k,f, noadd1 = TRUE)
     mat <- rbind(mat, D + v - f)
     attr(mat, "ingredients") <- list(D=ingredientCA(D, 2, k, f))
   }

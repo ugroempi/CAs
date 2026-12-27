@@ -11,7 +11,7 @@ CS_LCDST(k, v, start0=TRUE, starter=NULL, ...)
 
 SCA_LCDST(k, v, start0=TRUE, starter=NULL, ...)
 
-N_CS_LCDST(t=2, k, v)
+N_CS_LCDST(t=2, k, v, raw=TRUE, theoretical=FALSE, frozen=TRUE)
 
 k_CS_LCDST(t=2, N, v)
 }
@@ -29,6 +29,12 @@ CAUTION: Responsibility for achieving the coverage rests with the user, please c
 \item{...}{currently not used}
 
 \item{t}{requested strength (must be 2, added of unified interface with other N_ and k_ functions)}
+
+\item{raw}{logical; if FALSE, attaches ingredient information to the returned size, where relevant}
+
+\item{theoretical}{logical, request best achievable run size for best-known upper bound ingredient size}
+
+\item{frozen}{logical, relevant only for \code{theoretical=TRUE}: should the frozen \code{\link{eCAN}} value be used?}
 
 \item{N}{affordable number of runs}
 }
