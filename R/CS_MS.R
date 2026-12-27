@@ -110,7 +110,7 @@ CS_MS <- function(k, v, start0=TRUE, starter=NULL, ...){
   stopifnot(k > 2)
   stopifnot(is.logical(start0))
   if (!is.null(starter)){
-    stopifnot(length(starter)==k)
+    stopifnot(length(starter)>=k)
     stopifnot(starter[1]==0)
     stopifnot(all(starter[-1] %in% 1:(v-1)))
   }
