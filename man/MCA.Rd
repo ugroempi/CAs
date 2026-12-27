@@ -164,9 +164,11 @@ N_upper_MCA2(c(rep(2,10), 8))
 ## a more dramatic difference
 N_upper_MCA(c(4,4,4,3,3,rep(2,60)), 2)   ## much too large
 N_upper_MCA2(c(4,4,4,3,3,rep(2,60)), 2)  ## exact size before postprocessing
+lower_bound_CA(2,65,c(4,4,4,3,3,rep(2,60)))  ## lower bound from 4*4
 ## a lesser difference
 N_upper_MCA(c(rep(5,8), 3,3))
 N_upper_MCA2(c(rep(5,8), 3,3), returnMore=TRUE)
+lower_bound_CA(2, 10, c(rep(5,8), 3,3))  ## from the uniform case for 5 levels
 D <- MCA2(c(rep(5,8), 3,3), D=miscCA(2,9,5), outerRetry=0)
 dim(D)
 head(D); tail(D)
@@ -179,11 +181,12 @@ coverage(D, 2)
 ## alternative call for the same setting
 D <- MCA2(data.frame(levels=c(6,4,3,2), frequency=c(2,8,80,70)),
           outerRetry=0)
+lower_bound_CA(2, 160, c(rep(2,70), rep(3,80), rep(4,8), rep(6,2)))
 \donttest{
   ## make a lucky run reproducible by using a random seed
   myseed <- sample(32000, 1)
-  print(myseed)
-  Doptimized <- postopNCK(D, 2, seed=myseed, verbose=1, restarts=1)
+  print(myseed)  ## seed 406 yielded 40 runs
+  Doptimized <- postopNCK(D, 2, seed=myseed, outerRetry=100, verbose=1, restarts=3)
   ## This runs for a while.
   ##    Lower bound 36 runs is likely not achievable.
   ## 42 or 41 rows were repeatedly achieved.
@@ -216,6 +219,7 @@ D <- MCA2(c(5, rep(4,2), rep(3,7), rep(2,20)), D=bestCA(2,30,5),
 ########################################################
 ## create a strength 4 CA, initially unoptimized
 D <- MCAt(c(4,4,3,2,2,2), 4, outerRetry=0)
+lower_bound_CA(4, 6, c(4,4,3,2,2,2))
 dim(D) ## much larger than the optimum run size
 
 ########################################################
@@ -224,12 +228,11 @@ dim(D) ## much larger than the optimum run size
 # a small example
 ## six 3-level columns in 33 runs
 D <- bestCA(3,6,3)
+lower_bound_CA(3,6,c(3,3,3,2,2,2))
 ## to three 3-level and three 2-level columns in 27 runs
-Dmixed <- CA_to_MCA(D, cs=4:6, tolev=rep(2, 3), t=3, outerRetry=0)
-dim(Dmixed)
-## (optimal)
-coverage(Dmixed, 3)
-## works
+Dmixed <- CA_to_MCA(D, cs=4:6, tolev=rep(2, 3), t=3)
+## optimal, and covering
+caverify::ca_verify(Dmixed, 3)
 
 ## five 3-level columns in 33 runs
 D <- bestCA(3,5,3)  ## CA(33,3,5,3)
@@ -241,6 +244,18 @@ Dmixed <- CA_to_MCA(D, cs=5, tolev=2, t=3) ## last column reduced to 2 levels
 ## D can be easily reduced to the optimal 27 runs,
 ## if two columns are reduced to 2 levels each:
 Dmixed <- CA_to_MCA(D, cs=4:5, tolev=c(2,2), t=3)
+
+## a worse starting array can be reduced more
+D <- ckrsCA(3,5,3)  ## CA(42,3,5,3)
+## to four 3-level columns and one 2-level column in 30 runs
+## even worse groupshiftCA with 54 runs can be reduced to 29
+\donttest{
+Dmixed <- CA_to_MCA(D, cs=5, tolev=2, t=3, restarts=10)
+dim(Dmixed)
+Dmixed <- CA_to_MCA(groupshiftCA(3,5,3), cs=5, tolev=2, t=3,
+   seed=112, restarts=10)
+dim(Dmixed)
+}
 
 ######################################################
 ####           projBoseMCA               #############
@@ -262,16 +277,19 @@ dim(D)
 ## options(run_heavy_examples = TRUE)
 ## This is because they could be very slow depending on sample.kind.
 
-## different setting,
+## different setting, lower bound 9
+lower_bound_CA(2,32,c(rep(2,30),3,3))
 ## optimize run size within the call (using a good seed)
-D <- MCA2(c(rep(2,30), rep(3,2)), seed=333, outerRetry=3)
-coverage(D, 2)
+D <- MCA2(c(rep(2,30), rep(3,2)), seed=872, outerRetry=1000, outerMaxnochange=25,
+         restarts=3, verbose=1)
+caverify::ca_verify(D, 2)
 attributes(D)
-## reasonably quickly reduces to 11 runs on my Windows machine
+## reasonably quickly reduces to 10 runs on my Windows machine
 ## lower bound is 9 runs (3*3)
 ## CAgen yields 14 runs with IPOG-F
 
 D <- MCAt(c(4,4,3,2,2,2), 4, outerRetry=0)
+lower_bound_CA(4,6,c(4,4,3,2,2,2))
 ## with seed 888, the optimum is quickly reached on Windows
 Doptimized <- postopNCK(D, 4, innerRetry = 3, seed=888)
 dim(Doptimized)
@@ -279,6 +297,9 @@ dim(Doptimized)
   ## many other seeds stop at 97 or 98 runs after longer iteration
   ## could also use
      D <- MCAt(c(4,4,3,2,2,2), 4, innerRetry=3, seed=888)
+
+## there are also cases for which the start array is already optimal
+lower_bound_CA(2, 30, c(5, 3, 3, 3, rep(2, 26)))
 \dontshow{\}) # examplesIf}
 }
 \references{
