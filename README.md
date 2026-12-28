@@ -81,7 +81,17 @@ object only, the new Smolen tables (Smolen 2026) (internal object
 Smolen’s newly-introduced tables at the time of loading the package (if
 an internet connection is availabe, <code>NULL</code> othewise). A
 strategy for handling the dynamically-developing situation around
-covering array tables will have to be developed.
+covering array tables will have to be developed. The current plan is to
+occasionally update an internally-stored object and continue to load the
+current state at package load time. The Smolen repository also offers
+lower bounds for uniform covering arrays, which are included into the
+package als <code>LBsCAN</code> for the stable version and
+<code>LBsCANcurrent</code> for the internal version loaded at package
+load. Functions <code>eCAN</code>, <code>eCAK</code> and
+<code>lower_bound_CA</code> query the tables.
+<code>lower_bound_CA</code> also uses the bounds for fixed level CAs for
+deriving bounds for mixed level CAs; these bounds are used in mixed
+level post-processing in <code>postopNCK</code>.
 
 All references of the package are listed in this file and referenced
 from the other documentation files.
@@ -148,6 +158,21 @@ constructions based on cyclotomy (Colbourn 2010) in function
 <code>cyclotomyCA</code> for practitioners (based on arrays listed in
 the Colbourn tables), and function <code>cyc</code> for experts who know
 which prime power and construction type to request for which strength.
+</li>
+
+<li>
+
+the "cyclotomy shift" construction, which is also based on cyclotomy and
+works by combining more than one but not all additive shifts of the
+cyclotomic base matrix, potentially with added constant rows.
+</li>
+
+<li>
+
+very competitive strength 3 CAs in k=2v columns at v levels for v=3,4,5
+(<code>CK_NRB</code>) and v=4,6,10,12,14,16,22,24 (<code>jlCA</code>);
+the arrays for v=4 have the same size and may be isomorphic (was not
+checked)
 </li>
 
 <li>
@@ -285,6 +310,15 @@ the Paley type construction of Colbourn (2015)
 
 <li>
 
+a general group-based covering array construction function
+<code>groupshiftCA</code>, which implements diverse cover starter
+constructions that combine a group action on the column numbers with a
+group action on the array elements, and possibly add a column, keep a
+single column fixed, or add constant rows
+</li>
+
+<li>
+
 direct product construction for strength 2 CAs in function
 <code>productCA</code>, with generalizations for slightly reducing the
 number of runs
@@ -315,11 +349,10 @@ some ingredients
 
 <li>
 
-the CA EXtender for strength 2 3-level CAs (Torres-Jimenez,
-Acevedo-Juarez and Avila-George 2021), which yields the current best
-arrays for all scenarii (but, contrary to the 2-level case, these arase
-not theoretically optimal and might improve in the future) in function
-<code>CAEX</code>.
+the CA EXtender arrays for strength 2 3-level CAs in function
+<code>CAEX</code> (Torres-Jimenez, Acevedo-Juarez and Avila-George
+2021), which at the time of creation yielded the current best arrays for
+all scenarii, but have meanwhile been overtaken in some cases.
 </li>
 
 <li>
@@ -392,7 +425,19 @@ used by the package functions:
 
 <li>
 
-<code>colbournBigFrame</code>,
+<code>colbournBigFrame</code> for the legacy Colbourn tables,
+</li>
+
+<li>
+
+<code>LBsCAN</code> for lower bounds of uniform covering array numbers,
+</li>
+
+<li>
+
+<code>smolenBigFrame</code> and <code>LBsCANcurrent</code> as internal
+objects loaded at package load time, for the current state of upper and
+lower bounds for covering array numbers,
 </li>
 
 <li>
@@ -450,6 +495,12 @@ used by the package functions:
 <li>
 
 <code>ColbournKeriCombis</code> and <code>ColbournKeriStarters</code>,
+</li>
+
+<li>
+
+<code>groupshiftCombis</code>, <code>groupshiftStarters</code> and
+<code>groupshiftSpecials</code>,
 </li>
 
 <li>
@@ -812,6 +863,12 @@ sequences. Designs, Codes and Cryptography 73, 949-968.
 
 <p>
 
+RuffledZest (2026). <https://github.com/RuffledZest/covering-arrays>
+(accessed December 27, 2026).
+</p>
+
+<p>
+
 Sherwood, G.B., Martirosyan, S.S., Colbourn, C.J. (2006). Covering
 arrays of higher strength from permutation vectors. J. of Combinatorial
 Designs 14, 202-213. <https://doi.org/10.1002/jcd.20067>
@@ -826,9 +883,8 @@ column expansion. Discrete Mathematics 308, 6022-6035.
 
 <p>
 
-Smolen, C.P.B. (2026). A provenance-tracked table of best-known covering
-array sizes.
-<https://github.com/chrispbsmolen/ca-tools/blob/main/table/README.md>.
+Smolen, C.P.B. (2026). Best-known covering arrays, with evidence.
+<https://coveringarraytools.org>.
 </p>
 
 <p>
