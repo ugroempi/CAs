@@ -668,16 +668,16 @@ tjCA <- function(t, k, v=2, ...){
 #'@export
 smolenCA <- function(t, k, v=2, ...){
   Call <- sys.call()
-  if (!v==2) stop("v>2 was not yet implemented.")
+  if (!v %in% 2:4) stop("v>4 was not yet implemented.")
   hilf <- SMOLENcat[SMOLENcat$t>=t & SMOLENcat$v==v & SMOLENcat$k>=k,]
-  if (nrow(hilf)==0) stop("there is no suitable array in SMOLEN2level_CAs")
+  if (nrow(hilf)==0) stop("there is no suitable array in SMOLEN_CAs")
   N <- min(hilf$N)
   hilf <- hilf[which.min(hilf$N),,drop=FALSE]
   N <- hilf$N  ## should not be necessary, just to be safe
   kneeded <- hilf$k
   tachieved <- hilf$t
-  nam <- hilf$nameInSMOLEN2level_CAs
-  aus <- SMOLEN2level_CAs[[nam]][,1:k]
+  nam <- hilf$nameInSMOLEN_CAs
+  aus <- SMOLEN_CAs[[nam]][,1:k]
   attr(aus, "origin") <- "Smolen repository, December 2026"
   attr(aus, "t") <- tachieved
   attr(aus, "Call") <- Call

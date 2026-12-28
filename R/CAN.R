@@ -742,7 +742,7 @@ N_SMOLENcat <- function(t,k,v){
   hilf <- SMOLENcat[SMOLENcat[,"t"]==t & SMOLENcat[,"k"]>=k &
                   SMOLENcat[,"v"]==v &
                   !(SMOLENcat$v==2 &
-                      SMOLENcat$nameInSMOLEN2level_CAs==""),,drop=FALSE]
+                      SMOLENcat$nameInSMOLEN_CAs==""),,drop=FALSE]
   if (nrow(hilf)==0) return(NA)
   else {
     if (v==2){
@@ -902,7 +902,7 @@ k_SMOLENcat <- function(t,N,v){
   ## only yield a non-NA result where a stored CA is needed
   hilf <- SMOLENcat[SMOLENcat[,"t"]==t & SMOLENcat[,"N"]<=N &
                   SMOLENcat[,"v"]==v &
-                  !(SMOLENcat$v==2 & SMOLENcat$nameInSMOLEN2level_CAs==""),,drop=FALSE]
+                  !(SMOLENcat$v==2 & SMOLENcat$nameInSMOLEN_CAs==""),,drop=FALSE]
   if (nrow(hilf)==0) return(NA)
   else{
     k <- max(hilf[,"k"])
