@@ -740,13 +740,10 @@ N_SMOLENcat <- function(t,k,v){
   ## yield only an N where there is no other construction that
   ##    yields it, i.e., where a stored CA must actually be used
   hilf <- SMOLENcat[SMOLENcat[,"t"]==t & SMOLENcat[,"k"]>=k &
-                  SMOLENcat[,"v"]==v &
-                  !(SMOLENcat$v==2 &
-                      SMOLENcat$nameInSMOLEN_CAs==""),,drop=FALSE]
+                  SMOLENcat[,"v"]==v,,drop=FALSE]
   if (nrow(hilf)==0) return(NA)
   else {
     if (v==2){
-      ## suppress N for replaced other constructions
       pick <- which.min(hilf$N)
     }
     return(min(hilf[,"N"]))

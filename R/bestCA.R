@@ -666,9 +666,9 @@ tjCA <- function(t, k, v=2, ...){
 }
 
 #'@export
-smolenCA <- function(t, k, v=2, ...){
+smolenCA <- function(t, k, v, ...){
   Call <- sys.call()
-  if (!v %in% 2:4) stop("v>4 was not yet implemented.")
+  # if (!v %in% 2:4) stop("v>4 was not yet implemented.")
   hilf <- SMOLENcat[SMOLENcat$t>=t & SMOLENcat$v==v & SMOLENcat$k>=k,]
   if (nrow(hilf)==0) stop("there is no suitable array in SMOLEN_CAs")
   N <- min(hilf$N)
