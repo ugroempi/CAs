@@ -23,15 +23,39 @@ length(setdiff(fns, toberead))  ## should be 0
 
 SMOLEN_CAs <- vector(mode="list", length=length(fns))
 names(SMOLEN_CAs) <- gsub(".txt", "", fns, fixed=TRUE)
-m <- 0
-for (i in 1:length(fns)){
-    m <- m+1
-    print(fns[i])
-    SMOLEN_CAs[[m]] <- readCA(paste0(fileloc, fns[i]),
+
+for (m in 105:length(fns)){
+    hilf <- SMOLENcat[m,]
+    print(fns[m])
+    ## CA_to_PCA is resource-hungry for larger v
+    ## therefore, handle here
+    ## where this is not relevant, make first rows constant
+    if (hilf$t>2){
+      if (is.na(hilf$nconst))
+        SMOLEN_CAs[[m]] <- readCA(paste0(fileloc, fns[m]),
+                                          flexible.symbols = "NA",
+                                          ninstruct = 0,
+                                          origin="SmolenRepo")
+      else
+        SMOLEN_CAs[[m]] <- maxconstant(readCA(paste0(fileloc, fns[m]),
+                                            flexible.symbols = "NA",
+                                            ninstruct = 0,
+                                            origin="SmolenRepo"))
+    }
+    else{
+      if (is.na(hilf$nconst))
+        SMOLEN_CAs[[m]] <- readCA(paste0(fileloc, fns[m]),
+                                  flexible.symbols = "NA",
+                                  ninstruct = 0,
+                                  origin="SmolenRepo")
+      else
+        SMOLEN_CAs[[m]] <- CA_to_PCA(readCA(paste0(fileloc, fns[m]),
                                     flexible.symbols = "NA",
                                     ninstruct = 0,
-                                origin="SmolenRepo")
-    ## source and origin need to be adapted
+                                origin="SmolenRepo"))
+    }
+    ## source and origin might be adapted,
+    ## if a more concise info becomes available
 }
 
 SMOLENcat$source_detail <- NULL
@@ -39,13 +63,16 @@ SMOLENcat$filename <- NULL
 names(SMOLENcat)
 ## prepare PCA products for t=2
 ## this is slow for larger numbers of levels
-SMOLENcat$k1 <- NA
-for (i in 1:nrow(SMOLENcat)){
-  print(hilf <- SMOLENcat[i,])
-  if (hilf$t>2 || is.na(hilf$nconst)) next else
-  SMOLENcat$k1[i] <- attr(CA_to_PCA(SMOLEN_CAs[[hilf$nameInSMOLEN_CAs]]), "PCAstatus")$k1
-}
+# SMOLENcat$k1 <- NA
+# for (i in 1:nrow(SMOLENcat)){
+#   print(hilf <- SMOLENcat[i,])
+#   if (hilf$t>2 || is.na(hilf$nconst)) next else
+#   SMOLENcat$k1[i] <- attr(CA_to_PCA(SMOLEN_CAs[[hilf$nameInSMOLEN_CAs]]), "PCAstatus")$k1
+# }
 
+k1s <- sapply(SMOLEN_CAs, function(obj) attr(obj, "PCAstatus")$k1)
+k1s <- sapply(k1s, function(obj) ifelse(is.null(obj), NA, obj))
+SMOLENcat$k1 <- k1s
 
 save(SMOLENcat, file="C:/rtests/CAs/data/SMOLENcat.rda", compress="xz")
 save(SMOLEN_CAs, file="C:/rtests/CAs/data/SMOLEN_CAs.rda", compress="xz")

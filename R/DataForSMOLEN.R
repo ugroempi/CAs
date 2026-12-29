@@ -10,15 +10,19 @@ globalVariables(c("SMOLENcat", "SMOLEN_CAs"))
 #'
 #' @format
 #' \code{SMOLENcat} is a data.frame with columns \code{t} (strength), \code{k} (number of CA columns),
-#' \code{v} (number of levels), \code{N} (number of CA rows), \code{filesize} (the file size in bytes),
-#' \code{nameInSMOLEN_CAs}, \code{replaceable} and \code{code}.
-#' Row names hold the names of the downloaded files.\cr
+#' \code{v} (number of levels), \code{N} (number of CA rows), \code{nconst} (the number of
+#' achievable constant rows),
+#' \code{nameInSMOLEN_CAs} and \code{k1}.
+#' Row names hold the names of the stored files in inst/extdata/Smolen on GitHub.\cr
 #' CAs corresponding to rows with entries in \code{nameInSMOLEN_CAs}
 #' are created by picking the respective entry from that list.
 #'
 #' \code{SMOLEN_CAs} is a list of arrays (class \code{ca}) corresponding to the
 #' rows of \code{SMOLENcat} with entries in \code{SMOLEN_CAs} (access via names stated
-#' in column \code{nameInSMOLEN_CAs}).
+#' in column \code{nameInSMOLEN_CAs}). The strength 2 arrays have been processed
+#' to have PCA structure so that they can be used in \code{\link{productPCA}}
+#' and \code{\link{pcaCA}} without preprocessing. The other arrays have been processed
+#' to have as many constant rows as possible.
 #'
 #' @source
 #' The source is Christopher Smolen's GitHub repository.\cr
