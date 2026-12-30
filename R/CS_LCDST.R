@@ -152,7 +152,7 @@ CS_LCDST <- function(k, v, start0=TRUE, starter=NULL, ...){
 SCA_LCDST <- function(k, v, start0=TRUE, starter=NULL, ...){
   ## should be applied for cases with f=1 only
     hilf <- CS_LCDST(k, v, start0=start0, starter=starter, ...)
-    CA_to_PCA(hilf, tryhard=TRUE)
+    CA_to_PCA(hilf, tryhard=TRUE, nocafast=TRUE)
 }
 
 ## the N and k functions
@@ -161,9 +161,9 @@ N_CS_LCDST <- function(t=2, k, v, raw=TRUE, theoretical=FALSE, frozen=TRUE){
   if (!t==2 || v==2) return(NA)
   if (v == 2) stop(paste0("For v=2, use function KSK .\n It yields the optimum run size, which is ", N_KSK(k), "."))
   ## checks
-  stopifnot(is.numeric(k), is.numeric(v))
-  stopifnot(k%%1==0, v%%1==0)
-  stopifnot(k>=2, v>=3)
+  if (!(is.numeric(k) & is.numeric(v))) return(NA)
+  if (!(k%%1==0 & v%%1==0)) return(NA)
+  if (!(k>=2 & v>=3)) return(NA)
   hilf <- LCDSTCombis[LCDSTCombis[,"v"]==v &
                       LCDSTCombis[,"k"]>=k,,drop=FALSE]
   if (nrow(hilf)==0) return(NA)

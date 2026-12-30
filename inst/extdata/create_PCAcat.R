@@ -12,7 +12,8 @@ colnames(SMOLENcat)
 
 PCA_cands <- rbind(
   cbind(CMMSSYCombis[,c("v","k","N")], type="CMMSSY"),
-  cbind(LCDSTCombis[which(LCDSTCombis$f==1),c("v","k","N")], type="LCDST"),
+  cbind(LCDSTCombis[which(LCDSTCombis$k - LCDSTCombis$k1 ==1),
+                    c("v","k","N")], type="LCDST"),
   cbind(as.data.frame(MeagherStevensCombis[,c("v","k","N")]), type="MS"),
   cbind(miscCAcat[miscCAcat$t==2 & miscCAcat$PCAstatus > 1, c("v", "k", "N")], type="misc"),
   cbind(SMOLENcat[which(SMOLENcat$t==2 & SMOLENcat$k1 > 1), c("v","k","N")], type="SMOLEN")
@@ -22,18 +23,18 @@ PCA_cands$k1 <- NA
 PCA_cands$k1[PCA_cands$type %in% c("CMMSSY", "LCDST", "MS")] <-
   PCA_cands$k[PCA_cands$type %in% c("CMMSSY", "LCDST", "MS")] - 1
 PCA_cands$k1[PCA_cands$type=="misc"] <- miscCAcat[miscCAcat$t==2 & miscCAcat$PCAstatus > 1, "PCAstatus"]
-PCA_cands$k1[PCA_cands$type=="SMOLEN"] <- SMOLENcat[SMOLENcat$t==2 & SMOLENcat$k1 > 1, "k1"]
+PCA_cands$k1[PCA_cands$type=="SMOLEN"] <- SMOLENcat[which(SMOLENcat$t==2 & SMOLENcat$k1 > 1), "k1"]
 PCA_cands$code <- sapply(1:nrow(PCA_cands),
                          function(i) switch(PCA_cands$type[i],
                          "CMMSSY"=paste0("CS_CMMSSY(",PCA_cands$k[i],", ", PCA_cands$v[i], ")"),
                          "LCDST"=paste0("SCA_LCDST(",PCA_cands$k[i],", ", PCA_cands$v[i], ")"),
                          "MS"=paste0("SCA_MS(",PCA_cands$k[i],", ", PCA_cands$v[i], ")"),
                          "misc"=paste0("miscCA(2, ",PCA_cands$k[i],", ", PCA_cands$v[i], ")"),
-                         "SMOLEN"=paste0("CA_to_PCA(smolenCA(2, ",PCA_cands$k[i],", ", PCA_cands$v[i], "))")))
+                         "SMOLEN"=paste0("smolenCA(2, ",PCA_cands$k[i],", ", PCA_cands$v[i], ")")))
 PCA_cands <- PCA_cands[DoE.base::ord(PCA_cands[,c("v","k")]),]
-PCA_cands[PCA_cands$k==7 & PCA_cands$v==5 & PCA_cands$type=="misc",]$code <- "CA_to_PCA(miscCA(2,7,5), tryhard = TRUE)"
+PCA_cands[PCA_cands$k==7 & PCA_cands$v==5 & PCA_cands$type=="misc",]$code <- "CA_to_PCA(miscCA(2,7,5), tryhard = TRUE, nocafast=TRUE)"
 PCA_cands[PCA_cands$k==3 & PCA_cands$v==6 & PCA_cands$type=="misc",]$code <- "CA_to_PCA(miscCA(2,3,6))"
-PCA_cands[PCA_cands$k==4 & PCA_cands$v==10 & PCA_cands$type=="misc",]$code <- "CA_to_PCA(miscCA(2, 4, 10),tryhard = TRUE)"
+PCA_cands[PCA_cands$k==4 & PCA_cands$v==10 & PCA_cands$type=="misc",]$code <- "CA_to_PCA(miscCA(2, 4, 10),tryhard = TRUE, nocafast=TRUE)"
 PCA_cands[PCA_cands$k==7 & PCA_cands$v==12 & PCA_cands$type=="misc",]$code <- "CA_to_PCA(miscCA(2,7,12))"
 
 ###### remove dominated or equally good rows (where N not smaller and neither k nor k1 larger) ######
@@ -466,11 +467,11 @@ for (v in unique(PCAcat$v)){
 dim(PCAcat)  ## 6371 rows
 table(PCAcat$stage)
 ## PCAcat <- PCAcat[PCAcat$k<=20000,]
-dim(PCAcat)  ## 1311 rows
+## dim(PCAcat)  ## 1311 rows
 
 ###### redo the duplication removal within stage 5 ####################
 uniques <- unique(PCAcat[,c("v","N")])
-dim(uniques)  # 644x2
+dim(uniques)  # 2630x2
 
 for (i in 1:nrow(uniques)){
   pick <- which(  PCAcat$v==uniques$v[i] &
@@ -628,25 +629,32 @@ rownames(PCAcat) <- NULL
 
 # bestNvec <- Vectorize(function(k, v) bestN(2,k,v))
 eCANvec <- Vectorize(function(k, v) eCAN(2,k,v,frozen=FALSE)$CAN)
-pick <- intersect(which(PCAcat$v>14), grep("SMOLEN", PCAcat$code))
-table(isbestg14 <- bestNvec(PCAcat$k[pick], PCAcat$v[pick])==PCAcat$N[pick], PCAcat$v[pick])
-table(isbestg14, PCAcat$stage[pick])
+table(isbest <- bestNvec(PCAcat$k, PCAcat$v)==PCAcat$N, PCAcat$v)
+table(isbest, PCAcat$stage)
 table(isopt <- eCANvec(PCAcat$k, PCAcat$v)>=PCAcat$N, PCAcat$v)
 table(isopt, PCAcat$stage)
 
-######## check dimensions for stages 3 to 5 ################
-## stage
-table(PCAcat$stage)
+################### check dimensions and partition #######################
 for (i in 1:nrow(PCAcat)){
-  ## dimensions checked completely,
+  hilf <- PCAcat[i,]
   print(i)
-  plan <- pcaCA(PCAcat$k[i], PCAcat$v[i])
-  # plan <- eval(parse(text=PCAcat$code[i]))
-  if (!nrow(plan)==PCAcat$N[i] && ncol(plan)==PCAcat$k[i]){
-    print("wrong dimensions")
-    break
+  D <- try(pcaCA(hilf$k, hilf$v), silent=TRUE)
+  if ("try-error" %in% class(D)) {
+    (print(hilf$code))
+    next
   }
+  if (!nrow(D)==hilf$N && ncol(D)==hilf$k && attr(D, "PCAstatus")$k1==hilf$k1) break
+  if (i==nrow(PCAcat)) print("DONE")
 }
 
-# save(PCA_cands, file="D:/rtests/CAs/inst/extdata/PCA_cands.rda", compress="xz")
-# save(PCAcat, file="D:/rtests/CAs/data/PCAcat.rda", compress="xz")
+save(PCA_cands, file="C:/rtests/CAs/inst/extdata/PCA_cands.rda", compress="xz")
+save(PCAcat, file="C:/rtests/CAs/data/PCAcat.rda", compress="xz")
+#save(PCAcat2, file="C:/rtests/CAsbak/PCAcat2.rda", compress="xz")
+
+
+
+## former PCAcat
+## truly not working: SCA_LCDST(34,18) 428, 430, 431
+##                and SCA_LCDST(39,20) 441, 442
+##                and SCA_LCDST(42,21) 444, 445
+
