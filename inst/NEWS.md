@@ -1,18 +1,17 @@
 # NEWS
 
 Ongoing, work in progress since latest release
- - added small initial versions of SMOLENcat and SMOLEN2level_CAs 
-   (and function smolenCA) with arrays that improve 
-   (or at least do not deteriorate) TJ 2-level CAs in
-   the power constructions 
-   (did not add to replaceable in TJ yet)
+ - added SMOLENcat and SMOLEN_CAs 
+   (and function smolenCA) with small arrays that improve 
+   arrays that can be made in the package
  - added all primes up to 10099 to primedat (which sits in sysdata.rda)
  - added cyclotomy shift construction (cycshiftCA) with its Ns etc.
  - brought the Nurmela 12 run CA into miscCAcat and included it as
    the object ca15.2.12 (it has strength 3)
- - modified power constructions to use those arrays 
-   (improved 8 sizes), so that power constructions might use
-   TJ implicitly via CK_doubling only
+ - modified power constructions to use SMOLEN arrays 
+   instead of TJ arrays (improved 8 sizes), 
+   so that power constructions might use TJ implicitly via 
+   CK_doubling only
  - changed JE to always return an array with two constant rows
  - added the ORCID to the description
  - added Nelson and Yuan starters to LCDSTStarters and corresponding rows to 
@@ -33,7 +32,16 @@ Ongoing, work in progress since latest release
    but needs to be checked with more ingredients than are currently included
    for complex situations
  - implemented the construction that was contributed by Jayden Ling 
-   to the Smolen repository 
+   to the Smolen repository
+ - bug fix: the use of CA_to_PCA_c messed up cases for which tryhard=TRUE 
+   quickly found k1=k-1. Use in SCA_MS and SCA_LCDST has been modified
+   to include nocafast=TRUE.
+ - bug fix: a few rows of PCAcat did not deliver the promised number of columns,
+   as CS_LCDST(34,18), CS_LCDST(39,20) and CS_LCDST(42,21) do not admit a 
+   partition into k1=k-1 and k2=1 columns; omitted from updated version of PCAcat,
+   by adding a column k1 to LCDSTCombis (instead of previous use of f==1)
+ - bug fix: fixed documentation for CS_CMMSSY (mentioned a recursive application 
+   that has long been deferred to pcaCA)
  - bug fix: fixed typo in origin for cphfCA (was Walker, now Wagner)
 
 November 28, Version 0.25-2
