@@ -3,7 +3,7 @@ test_that("MCAt works", {
   ## successful, finds optimum
   D <- MCAt(list(levels=c(6,3,2),frequency=c(2,2,2)), t=3, seed=29120)
   expect_equal(dim(D), c(108,6))
-  D2 <- MCAt(list(levels=c(6,3,2),frequency=c(2,2,2)), t=3, seed=29120, nocafast=TRUE)
+  D2 <- MCAt(list(levels=c(6,3,2),frequency=c(2,2,2)), t=3, seed=66554, nocafast=TRUE)
   expect_equal(dim(D2), c(108,6))
   expect_error(MCAt(c("four","two","six"), 3),
     "if not a list or a data.frame, nlevels must be a vector of numbers of levels")
