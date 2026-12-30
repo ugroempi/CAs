@@ -51,13 +51,16 @@ it has columns \code{v}, \code{k}, \code{N}, \code{k1}, \code{code}, and \code{s
 \code{LCDSTCombis} is a data.frame that
 indicates combinations for which starter vectors for function \code{\link{CS_LCDST}} are available;
 it has columns \code{v}, \code{k}, \code{f}, \code{NAs}, \code{N},
-\code{ingredient} and \code{N_eCANbased}.\cr
+\code{ingredient}, \code{N_eCANbased} and \code{k1}.\cr
 \code{f} indicates how many values are fixed;\cr
 \code{N} is the number of runs achieved in the package based on installed constructions
 for the ingredient CA with \code{f} levels,\cr
 \code{ingredient} is the ingredient used in the construction (interesting for f>=3),\cr
-and \code{N_eCANbased} is the number of runs achieved when using the best CA referenced in the
-Colbourn tables (which may not be implemented in the package).
+\code{N_eCANbased} is the number of runs achieved when using the best CA referenced in the
+Colbourn tables (which may not be implemented in the package),\cr
+and \code{k1} gives the number of columns in the first partition for a
+partitioned covering array (PCA) (\code{k-1} or \code{NA}), used for making
+\code{\link{PCAcat}}).
 
 \code{ColbournKeriCombis} is a data.frame with columns \code{t}, \code{k}, \code{v}, \code{N},
 \code{method}, \code{starter}, \code{code} and \code{nconst} that
@@ -89,7 +92,7 @@ or the Galois field type, where applicable (for AGL2 with prime power number of 
 
 An object of class \code{list} of length 16.
 
-An object of class \code{data.frame} with 170 rows and 8 columns.
+An object of class \code{data.frame} with 170 rows and 9 columns.
 
 An object of class \code{list} of length 22.
 

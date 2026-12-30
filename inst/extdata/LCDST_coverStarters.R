@@ -7,6 +7,8 @@
 ## expanded with 17 starters from Nelson and 18 from Yuan on Dec 23/24 2026
 ##    add improved arrays from Christopher's tables in order to improve N
 ##    for f>2
+## added column to LCDSTCombis for indicating whether k1=k-1 works
+##      (there are exceptions)
 
 #+ Nelson starters from various ca-tools pull requests, always first position fixed:
 #+ Nelson-t2-six-starters-2026-12
@@ -249,7 +251,10 @@ LCDSTCombis <- data.frame(
   # N_withoutInternet = (v-f)*k + bestNvec(k,f, internet=FALSE),
   # no longer needed, as never different from the with internet variant
   N_eCANbased = (v-f)*k + eCANvec(k,f),
-  eCANconstr = eCANConstr(k, f)
+  eCANconstr = eCANConstr(k, f),
+  k1=ifelse(f==1 & !(
+    (v==17 & k==32) |
+    (v==18 & k==34) | (v==20 & k==39) | (v==21 & k==42)), k-1, NA)
 )
 
 rownames(LCDSTCombis) <- NULL
@@ -257,33 +262,31 @@ rownames(LCDSTCombis) <- NULL
 ## verify coverage, PCA status and dimensions
 # PCA_k1 <- rep(0, nrow(LCDSTCombis))
 # for f=1, k1=k-1 has been verified
+# with a few exceptions
+# everywhere else, NA
 for (i in 1:nrow(LCDSTCombis)){
   print(i)
-  if (!all(coverage(D<-CS_LCDST(LCDSTCombis$k[i], LCDSTCombis$v[i]), 2)==1)){
+  if (!ca_verify(D<-CS_LCDST(LCDSTCombis$k[i], LCDSTCombis$v[i]), 2)$covered){
     print(paste0("coverage violated for k=", LCDSTCombis$k[i], " with v=", LCDSTCombis$v[i]))
     break
     }
   if (!(nrow(D)<=LCDSTCombis$N[i] && ncol(D)>=LCDSTCombis$k[i])) break
   if (f[i]>2) print(paste0("excess size: ", LCDSTCombis$N[i] - LCDSTCombis$N_eCANbased[i]))
-  # if (f[i]==1){
-  #   hilf <- CA_to_PCA(D, tryhard=TRUE)
-  #   hilf <- try(attr(hilf,"PCAstatus")$k1)
-  #   if (!"try-error" %in% class(hilf) && length(hilf)>0) PCA_k1[i] <- hilf
-  # }
+  if (!is.na(LCDSTCombis$k1[i])){
+    ## it is k-1 then
+    hilf <- CA_to_PCA(D, tryhard=TRUE, nocafast=TRUE)
+    hilf <- try(attr(hilf,"PCAstatus")$k1)
+    if (!hilf==LCDSTCombis$k1[i]) {
+      print("too small k1")
+      break
+    }
+    #if (!"try-error" %in% class(hilf) && length(hilf)>0) PCA_k1[i] <- hilf
+  }
 }
 
-## did not attempt calculation for f>1
 
-for (i in 1:nrow(LCDSTCombis)){
-if (f[i]==2){
-  D <- CS_LCDST(k[i],v[i])
-  hilf <- CA_to_PCA(D, tryhard=TRUE)
-  hilf <- try(attr(hilf,"PCAstatus")$k1)
-  if (!"try-error" %in% class(hilf) && length(hilf)>0) PCA_k1[i] <- hilf
-}}
-
-# save(LCDSTCombis, file="d:/rtests/CAs/data/LCDSTCombis.rda", compress="xz")
-# save(LCDSTStarters, file="d:/rtests/CAs/data/LCDSTStarters.rda", compress="xz")
+# save(LCDSTCombis, file="c:/rtests/CAs/data/LCDSTCombis.rda", compress="xz")
+# save(LCDSTStarters, file="c:/rtests/CAs/data/LCDSTStarters.rda", compress="xz")
 
 
 #
