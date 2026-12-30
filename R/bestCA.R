@@ -393,7 +393,6 @@ labelToCode <- function(label, t, k, v, ...){
     aus <- paste0("tjCA(", t, ", ", k, ", ", v, ")")
   }
   if (label =="SMOLEN"){
-    if (!v==2) stop('"SMOLEN" requires v=2')
     aus <- paste0("smolenCA(", t, ", ", k, ", ", v, ")")
   }
   if (label =="RMScopiesCA"){
