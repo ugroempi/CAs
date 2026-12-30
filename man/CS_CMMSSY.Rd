@@ -59,12 +59,10 @@ Functions \code{N_CS_CMMSSY} and \code{k_CS_MMSSY} return the minimum \code{N} o
 available starters can be overridden by the argument \code{theoretical}, which allows
 to inspect how many runs can be obtained by a suitable user-specified starter vector.
 
-Besides the starters from Colbourn et al. (2006), the function also returns arrays that
-are obtained by combining pairs, triples or quadruples of such arrays,
-using function \code{\link{productPCA}}, once (for pairs) or repeatedly.
-It would be possible to drive this further, but the function stops at quadruples.
-Such an approach was proposed for these distinct starters in Colbourn (2004), who also provided
-a smaller selection of starter vectors. (The approach is analogous to \code{\link{recBoseCA}}.)
+The arrays from these starters are also used in function \code{\link{pcaCA}}.
+Treating them in pairs, triples, quadruples etc. was proposed for these distinct starters
+in Colbourn (2004), who also provided a smaller selection of starter vectors.
+In \code{\link{pcaCA}}, they are also used in combination with other PCAs.
 }
 
 \examples{
