@@ -21,7 +21,7 @@ to have PCA structure so that they can be used in \code{\link{productPCA}}
 and \code{\link{pcaCA}} without preprocessing. The other arrays have been processed
 to have as many constant rows as possible.
 
-An object of class \code{list} of length 245.
+An object of class \code{list} of length 240.
 }
 \source{
 The source is Christopher Smolen's GitHub repository.\cr

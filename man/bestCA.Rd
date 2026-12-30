@@ -33,7 +33,7 @@ nistCA(t, k, v, ...)
 
 tjCA(t, k, v=2, ...)
 
-smolenCA(t, k, v=2, ...)
+smolenCA(t, k, v, ...)
 }
 \arguments{
 \item{t}{integer: the strength}

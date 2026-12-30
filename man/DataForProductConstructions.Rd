@@ -15,11 +15,12 @@ gives the number of ingredients multiplied for obtaining the result.
 \code{DPcat} is a data frame with columns \code{v}, \code{k} and \code{N}, \code{type},
 \code{nconst}, \code{code} and \code{stage}. \code{type} indicates which types of ingredients are
 used, \code{nconst} has the number of constant rows of the resulting PCA
-(guaranteed, in a few cases slightly more would be possible),
+(guaranteed, in a few cases, where it says "1" more would be possible, but the actual
+number of constant rows may be 0 in such cases),
 \code{code} gives the code that is run for constructing the resulting CA, and \code{stage}
 gives the number of ingredients involved in obtaining the result.
 
-An object of class \code{data.frame} with 484 rows and 7 columns.
+An object of class \code{data.frame} with 708 rows and 7 columns.
 }
 \source{
 Colbourn and Torres-Jimenez (2013) and the references given below for the ingredients.

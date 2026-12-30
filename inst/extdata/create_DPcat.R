@@ -8,6 +8,9 @@ colnames(CMMSSYCombis)
 colnames(LCDSTCombis)
 colnames(MeagherStevensCombis)
 colnames(miscCAcat)
+colnames(SMOLENcat)
+
+SMOLEN2 <- SMOLENcat[which(SMOLENcat$t==2 & !is.na(SMOLENcat$nconst)),]
 
 mischilfconst <- miscCAcat[which(miscCAcat$PCAstatus<miscCAcat$k &
                                    miscCAcat$nconst > 1 & miscCAcat$t==2),]
@@ -32,7 +35,7 @@ for (i in 1:nrow(uniques)){
   ## caution: keepi refers to pick as its reference set
   keepi <- which.min(mischilf$N[pick])
   ## checked manually that this is advantageous for all cases
-  ##    also consideting nconst
+  ##    also considering nconst
   ## remove all others
   remove <- pick[-c(keepi)]
   ## remove the duplicated candidates
@@ -49,25 +52,40 @@ for (i in 1:nrow(mischilf)){
   if (!length(unique(maxconstant(miscCA(2,mischilf$k[i],mischilf$v[i]))[nconsti,]))==1) message("problem")
 }
 
+############### check nconst #######
+## takes longer
+# for (i in 1:nrow(SMOLEN2)){
+#   print(i)
+#   nconsti <- SMOLEN2$nconst[i]
+#   if (!length(unique(maxconstant(smolenCA(2,SMOLEN2$k[i],SMOLEN2$v[i]))[nconsti,]))==1){
+#     print(SMOLEN2[i,])
+#     print(maxconstant(smolenCA(2,SMOLEN2$k[i],SMOLEN2$v[i]))[nconsti,])
+#     message("problem")
+#   }
+# }
+
 ## DP_cands analogous to create_PCAcat
 ##    use the first k1 columns with constant rows
-##    bring in mischilf later
+##    bring in mischilf and SMOLEN2 later
 DP_cands <- rbind(
   cbind(CMMSSYCombis[,c("v","k","N")], type="CMMSSY"),
-  cbind(LCDSTCombis[which(LCDSTCombis$f==1),c("v","k","N")], type="LCDST"),
+  cbind(LCDSTCombis[which(!is.na(LCDSTCombis$k1)),c("v","k","N")], type="LCDST"),
   cbind(as.data.frame(MeagherStevensCombis[,c("v","k","N")]), type="MS")
 )
 
 DP_cands$k <- DP_cands$k - 1 ## reduce to k1
 DP_cands$nconst <- DP_cands$v
-DP_cands <- rbind(DP_cands, data.frame(v=mischilf$v, k=mischilf$k, N=mischilf$N, type="misc", nconst=mischilf$nconst))
+DP_cands <- rbind(DP_cands,
+        data.frame(v=mischilf$v, k=mischilf$k, N=mischilf$N, type="misc", nconst=mischilf$nconst),
+        cbind(SMOLEN2[,c("v","k","N")], type="SMOLEN", nconst=SMOLEN2$nconst))
 
 DP_cands$code <- sapply(1:nrow(DP_cands),
                          function(i) switch(DP_cands$type[i],
                          "CMMSSY"=paste0("CS_CMMSSY(",DP_cands$k[i]+1,", ", DP_cands$v[i], ")[,1:", DP_cands$k[i],"]"),
                          "LCDST"=paste0("SCA_LCDST(",DP_cands$k[i]+1,", ", DP_cands$v[i], ")[,1:", DP_cands$k[i],"]"),
                          "MS"=paste0("SCA_MS(",DP_cands$k[i]+1,", ", DP_cands$v[i], ")[,1:", DP_cands$k[i],"]"),
-                         "misc"=paste0("miscCA(2, ",DP_cands$k[i],", ", DP_cands$v[i], ")")))
+                         "misc"=paste0("miscCA(2, ",DP_cands$k[i],", ", DP_cands$v[i], ")"),
+                         "SMOLEN"=paste0("smolenCA(2, ",DP_cands$k[i],", ", DP_cands$v[i], ")")))
 DP_cands <- DP_cands[ord(DP_cands[,c("v","k")]),]
 rownames(DP_cands) <- NULL
 
@@ -187,7 +205,7 @@ for (i in 1:nrow(uniques)){
   if (length(remove) > 0)
     DPcat <- DPcat[-remove,]
 }
-dim(DPcat) ## 455 rows
+dim(DPcat) ## 1861 rows
 rownames(DPcat) <- NULL
 
 ######## remove dominated stage 2 rows, if any ####
@@ -212,7 +230,7 @@ for (i in 1:(nrow(DPcat)-1)){
   }
 }
 DPcat <- DPcat[-remove,]
-dim(DPcat) ## 452x7
+dim(DPcat) ## 1599x7
 rownames(DPcat) <- NULL
 table(DPcat$stage)
 
@@ -245,7 +263,9 @@ for (v in unique(DP_cands$v)){
                                 code=paste0("SCA_Bose(", v, ")[,1:", v, "]"),
                                 stage=1L))
 }
-dim(DP_cands)  ## 140x7
+dim(DP_cands)  ## 324x7
+DP_cands <- DP_cands[ord(DP_cands[,c("v","k")]),]
+rownames(DP_cands) <- NULL
 
 ###### remove duplicated stage 1 rows ######
 ##  by keeping the one(s) with largest k and/or nconst
@@ -265,7 +285,7 @@ for (i in 1:nrow(uniques)){
   if (length(remove) > 0)
     DP_cands <- DP_cands[-remove,]
 }
-dim(DP_cands) ## 141 rows from stage1, part 2
+dim(DP_cands) ## 322 rows from stage1, part 2
 
 ######## remove dominated stage 1 rows, if any ####
 remove <- numeric(0)
@@ -288,10 +308,10 @@ for (i in 1:(nrow(DP_cands)-1)){
     remove <- c(remove,i)
   }
 }
-## nothing redundant
+## three
 if (length(remove)>0)
   DP_cands <- DP_cands[-remove,]
-dim(DP_cands) ## 139x7
+dim(DP_cands) ## 319x7
 rownames(DP_cands) <- NULL
 
 # ############################ stage 3 ###################################
@@ -329,7 +349,7 @@ for (v in unique(DPcat$v)){
   }
   DPcat <- rbind(DPcat, addv)
 }
-dim(DPcat) ## 4454 rows
+dim(DPcat) ## 28813 rows
 
 ###### redo the duplication removal #################
 uniques <- unique(DPcat[,c("v","N")])
@@ -349,7 +369,7 @@ for (i in 1:nrow(uniques)){
   if (length(remove) > 0)
     DPcat <- DPcat[-remove,]
 }
-dim(DPcat) ## 1168 rows, 405 from stage 2
+dim(DPcat) ## 6810 rows, 1439 from stage 2
 table(DPcat$stage)
 rownames(DPcat) <- NULL
 
@@ -377,7 +397,7 @@ for (i in 1:(nrow(DPcat)-1)){
 }
 
 DPcat <- DPcat[-remove,]
-dim(DPcat) # 1141x7
+dim(DPcat) # 5164x7
 ## limit to k<=20000
 ## DPcat <- DPcat[DPcat$k<=20000,]
 dim(DPcat) # 1045x7
@@ -419,7 +439,7 @@ for (v in unique(DPcat$v)){
   }
   DPcat <- rbind(DPcat, addv)
 }
-dim(DPcat) ## 6969 rows
+dim(DPcat) ## 64540 rows
 table(DPcat$stage)
 ## DPcat <- DPcat[DPcat$k<=20000,]
 dim(DPcat)  ## 3593 rows
@@ -442,7 +462,7 @@ for (i in 1:nrow(uniques)){
   if (length(remove) > 0)
     DPcat <- DPcat[-remove,]
 }
-dim(DPcat) ## 1342 rows
+dim(DPcat) ## 14349 rows
 table(DPcat$stage)
 rownames(DPcat) <- NULL
 
@@ -469,7 +489,7 @@ for (i in 1:(nrow(DPcat)-1)){
   }
 }
 DPcat <- DPcat[-remove,]
-dim(DPcat) # 1307x7
+dim(DPcat) # 10660x7
 
 lapply(unique(DPcat$v), function(obj) fivenum(DPcat$k[DPcat$v==obj]))
 
@@ -510,14 +530,14 @@ for (v in unique(DPcat$v)){
   }
   DPcat <- rbind(DPcat, addv)
 }
-dim(DPcat)  ## 4837 rows
+dim(DPcat)  ## 104421 rows
 table(DPcat$stage)
 ## DPcat <- DPcat[DPcat$k<=20000,]
 dim(DPcat)  ## 2384 rows
 
 ###### redo the duplication removal within stage 5 ####################
 uniques <- unique(DPcat[,c("v","N")])
-dim(uniques)  # 739x2
+dim(uniques)  # 14036x2
 
 for (i in 1:nrow(uniques)){
   pick <- which(  DPcat$v==uniques$v[i] &
@@ -533,7 +553,7 @@ for (i in 1:nrow(uniques)){
   if (length(remove) > 0)
     DPcat <- DPcat[-remove,]
 }
-dim(DPcat) ## 1397 rows
+dim(DPcat) ## 23023 rows
 table(DPcat$stage)
 rownames(DPcat) <- NULL
 
@@ -560,7 +580,7 @@ for (i in 1:(nrow(DPcat)-1)){
   }
 }
 DPcat <- DPcat[-remove,]
-dim(DPcat) # 1347x7
+dim(DPcat) # 17448x7
 rownames(DPcat) <- NULL
 
 # ###################### stage 6 #############################
@@ -601,14 +621,14 @@ for (v in unique(DPcat$v)){
   }
   DPcat <- rbind(DPcat, addv)
 }
-dim(DPcat)  ## 2576 rows
+dim(DPcat)  ## 140123 rows
 table(DPcat$stage)
-# DPcat <- DPcat[DPcat$k<=20000,]
+DPcat <- DPcat[DPcat$k<=30000,]
 dim(DPcat)  ## 1440 rows
 
 ###### redo the duplication removal within stage 6 ####################
 uniques <- unique(DPcat[,c("v","N")])
-dim(uniques)  # 761x2
+dim(uniques)  # 19291x2
 
 for (i in 1:nrow(uniques)){
   pick <- which(  DPcat$v==uniques$v[i] &
@@ -624,7 +644,7 @@ for (i in 1:nrow(uniques)){
   if (length(remove) > 0)
     DPcat <- DPcat[-remove,]
 }
-dim(DPcat) ## 1353 rows, 28 from stage 6
+dim(DPcat) ## 32141 rows, 17110 from stage 6
 table(DPcat$stage)
 rownames(DPcat) <- NULL
 
@@ -664,36 +684,57 @@ for (v in unique(DPcat$v)){
   remove <- c(remove, setdiff(hilf, hilf[which.min(DPcat[hilf,]$N)]))
 }
 DPcat <- DPcat[-remove,]
-dim(DPcat)
+dim(DPcat)   ## 708x7
 rownames(DPcat) <- NULL
 
+# bestNvec <- Vectorize(function(k, v) bestN(2,k,v))
+eCANvec <- Vectorize(function(k, v) eCAN(2,k,v,frozen=FALSE)$CAN)
 table(isbest <- bestNvec(DPcat$k, DPcat$v)==DPcat$N, DPcat$v)
 table(isbest, DPcat$stage)
-table(isopt <- eCANvec(DPcat$k, DPcat$v)==DPcat$N, DPcat$v)
+table(isopt <- eCANvec(pmin(20000,DPcat$k), DPcat$v)>=DPcat$N, DPcat$v)
+table(isbetter <- eCANvec(pmin(20000,DPcat$k), DPcat$v)>DPcat$N, DPcat$v)
 table(isopt, DPcat$stage)
+DPcat[which(isbetter),]
 
 ######## check dimensions for everything ################
 ## stage
 table(DPcat$stage)
-for (i in 1:nrow(DPcat)){
+Naus <- rep(NA, nrow(DPcat))
+kaus <- rep(NA, ncol(DPcat))
+for (i in 647:nrow(DPcat)){
   print(i)
   plan <- dpCA(DPcat$k[i], DPcat$v[i])
-  if (!nrow(plan)==DPcat$N[i] && ncol(plan)==DPcat$k[i]){
-    if (nrow(plan)<DPcat$N[i]) message(DPcat$N[i]-nrow(plan), " fewer rows") else{
-    print("wrong dimensions")
-    break
-    }
+  Naus[i] <- nrow(plan)
+  kaus[i] <- ncol(plan)
+}
+
+table(Naus-DPcat$N)
+table(kaus-DPcat$k)
+
+
+DPcat$nconst[i %in% which(Naus < DPcat$N)]
+for (i in which(Naus < DPcat$N)){
+  print(i)
+  hilf <- dpCA(DPcat$k[i], DPcat$v[i])
+  hilfconst <- sum(sapply(1:nrow(hilf), function(obj) length(unique(hilf[obj,]))==1))
+  if (!hilfconst==DPcat[i,]$nconst) {
+    print(paste0("IS: ",hilfconst))
+    print(paste0("SHOULD: ", DPcat[i,]$nconst))
+    if (DPcat[i,]$nconst > 1) break
   }
 }
 
-DPcat[c(49, 59, 62, 86, 97, 109),]$N <- DPcat[c(49, 59, 62, 86, 97, 109),]$N - 1
-## in rows 49, 59, 62, 86, 97, 109 N was one less than claimed
-DPcat[c(114, 115, 350),]$N <- DPcat[c(114, 115, 350),]$N - 2
-## in rows 114, 115, 350,  N was two less than claimed
+which(Naus!=DPcat$N)
+DPcat$N <- Naus
 
+## prior version
+# DPcat[c(49, 59, 62, 86, 97, 109),]$N <- DPcat[c(49, 59, 62, 86, 97, 109),]$N - 1
+# ## in rows 49, 59, 62, 86, 97, 109 N was one less than claimed
+# DPcat[c(114, 115, 350),]$N <- DPcat[c(114, 115, 350),]$N - 2
+# ## in rows 114, 115, 350,  N was two less than claimed
 
 boxplot(DPcat$N/eCANvec(DPcat$k, DPcat$v)~DPcat$v, las=1, horizontal=TRUE)
 boxplot(DPcat$N/bestNvec(DPcat$k, DPcat$v)~DPcat$v, las=1, horizontal=TRUE)
 
-# save(DP_cands, file="D:/rtests/CAs/inst/extdata/DP_cands.rda", compress="xz")
-# save(DPcat, file="D:/rtests/CAs/data/DPcat.rda", compress="xz")
+# save(DP_cands, file="C:/rtests/CAs/inst/extdata/DP_cands.rda", compress="xz")
+save(DPcat, file="C:/rtests/CAs/data/DPcat.rda", compress="xz")

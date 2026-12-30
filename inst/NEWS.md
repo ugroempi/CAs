@@ -19,6 +19,7 @@ Ongoing, work in progress since latest release
  - fixed the 2,51,20 row for LCDSTStarters (combined a 1,1 into 11 
    by human pattern recognition guessing); run size at present not better than 
    for k=54 because the ingredient bestCA(2,51,6) is worse than possible
+ - updated PCAcat and DPcat to use more candidate arrays
  - modified createCS_LCDST to take the best CA for f>2 (i.e., no longer rely on 
    CAEX for f=3), and to also allow fuse and derive for this purpose
  - modified N_CS_LCDST to always rely on current best N instead of 
