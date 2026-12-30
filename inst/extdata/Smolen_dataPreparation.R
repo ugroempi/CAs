@@ -24,7 +24,7 @@ length(setdiff(fns, toberead))  ## should be 0
 SMOLEN_CAs <- vector(mode="list", length=length(fns))
 names(SMOLEN_CAs) <- gsub(".txt", "", fns, fixed=TRUE)
 
-for (m in 105:length(fns)){
+for (m in 1:length(fns)){
     hilf <- SMOLENcat[m,]
     print(fns[m])
     ## CA_to_PCA is resource-hungry for larger v
@@ -57,6 +57,40 @@ for (m in 105:length(fns)){
     ## source and origin might be adapted,
     ## if a more concise info becomes available
 }
+
+## better remove dominated rows
+remove <- numeric(0)
+removals <- vector(mode="list")
+for (i in (1:(nrow(SMOLENcat)-1))){
+  ti <- SMOLENcat$t[i]
+  ki <- SMOLENcat$k[i]
+  ki1 <- SMOLENcat$k1[i]
+
+  vi <- SMOLENcat$v[i]
+  Ni <- SMOLENcat$N[i]
+  TOP <- nrow(SMOLENcat)
+  betteri <- i + which(SMOLENcat[(i+1):TOP,]$t == ti &
+                         (SMOLENcat[(i+1):TOP,]$k > ki |
+                          SMOLENcat[(i+1):TOP,]$k1 > ki1 |
+                          SMOLENcat[(i+1):TOP,]$N < Ni) &
+                         SMOLENcat[(i+1):TOP,]$k >= ki &
+                         SMOLENcat[(i+1):TOP,]$k1 >= ki1 &
+                         SMOLENcat[(i+1):TOP,]$v == vi &
+                         SMOLENcat[(i+1):TOP,]$N <= Ni)
+  if (length(betteri)>0){
+    print(i)
+    print(betteri)
+    remove <- c(remove,i)
+    removals[[length(removals)+1]] <- list(better=SMOLENcat$nameInSMOLEN_CAs[betteri],
+                                           removed=SMOLENcat$nameInSMOLEN_CAs[i])
+  }
+}
+
+### now only best ones left
+if (length(remove) > 0)
+  SMOLENcat <- SMOLENcat[-remove,]
+SMOLEN_CAs <- SMOLEN_CAs[SMOLENcat$nameInSMOLEN_CAs]
+dim(SMOLENcat)
 
 SMOLENcat$source_detail <- NULL
 SMOLENcat$filename <- NULL
