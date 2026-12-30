@@ -238,9 +238,9 @@ groupshiftCA <- function(t, k, v, starter=NULL, groupcols="Z", groupels="Z",
 #'@export
 N_groupshiftCA <- function(t=2, k, v){
   ## checks
-  stopifnot(is.numeric(k), is.numeric(v))
-  stopifnot(k>=2, v>=2, t>=2)
-  stopifnot(k%%1==0, v%%1==0, t%%1==0)
+  if (!is.numeric(k) || !is.numeric(v)) return(NA)
+  if (!(k>=2 & v>=2 & t>=2)) return(NA)
+  if (!(k%%1==0 & v%%1==0 & t%%1==0)) return(NA)
   hilf <- groupshiftCombis[groupshiftCombis[,"t"]==t & groupshiftCombis[,"v"]==v &
                              groupshiftCombis[,"k"]>=k ,,drop=FALSE]
   if (nrow(hilf)==0) return(NA)
