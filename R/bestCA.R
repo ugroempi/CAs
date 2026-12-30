@@ -36,7 +36,7 @@
 #' @usage dwyerCA(t, k, v, ...)
 #' @usage nistCA(t, k, v, ...)
 #' @usage tjCA(t, k, v=2, ...)
-#' @usage smolenCA(t, k, v=2, ...)
+#' @usage smolenCA(t, k, v, ...)
 #'
 #' @param t integer: the strength
 #' @param k integer: the number of columns
