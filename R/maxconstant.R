@@ -23,6 +23,7 @@
 #'
 #' @returns an equivalent version of \code{D} that has as many constant rows as possible,
 #' located at the start of the array, or removed in case of \code{remove=TRUE}. \cr
+#' The returned matrix has an attribute \code{nconst} that holds the number of constant rows.
 #' For \code{verbose=2}, the attribute \code{constant_rows} is attached to the returned object;
 #' it is a list with elements \code{design_name} and \code{row_set}, where the latter
 #' contains the row numbers in the original design of the rows that were moved to the front.
@@ -122,9 +123,17 @@ maxconstant <- function(D, verbose=0, remove=FALSE, one_is_enough=FALSE, dupchec
   if (length(table(lev))>1)
     stop("function maxconstant works for symmetric CAs only")
   ## do the rest with cafast, if available and not suppressed
-  if (requireNamespace("cafast") && !nocafast) return(cafast::maxconstant_c(D, verbose=verbose,
+  if (requireNamespace("cafast") && !nocafast) {
+     aus <- cafast::maxconstant_c(D, verbose=verbose,
                               remove=remove, one_is_enough=one_is_enough,
-                              dupcheck = dupcheck, ...))
+                              dupcheck = dupcheck, ...)
+     posconsts <- which(sapply(1:nrow(aus), function(obj) length(unique(aus[obj,]))==1))
+     if (!dupcheck) if (any(duplicated(D[posconsts,,drop=FALSE]))){
+       warning("constant rows contain duplicates")
+     }
+     attr(aus, "nconst") <- length(posconsts)
+     return(aus)
+  }
   ## continuation without cafast, if unavailable or suppressed
   if (dupcheck){
     D <- D[!duplicated(D),, drop=FALSE]
@@ -135,7 +144,7 @@ maxconstant <- function(D, verbose=0, remove=FALSE, one_is_enough=FALSE, dupchec
   ## TRUE for constant rows
   nconstant <- sum(consts)
 
-  if (nconstant > 0) posconsts <- which(consts==1)
+  if (nconstant > 0) posconsts <- which(consts)
   if (nconstant > 1) posconsts <- posconsts[sort(D[posconsts,1], index.return=TRUE)$ix]
   if (!dupcheck) if (any(duplicated(D[posconsts,,drop=FALSE]))){
     warning("constant rows contain duplicates")
@@ -147,8 +156,10 @@ maxconstant <- function(D, verbose=0, remove=FALSE, one_is_enough=FALSE, dupchec
       D <- D[setdiff(1:N, posconsts),]
     else
       D <- D[c(posconsts, setdiff(1:N, posconsts)),]
+    attr(D, "nconst") <- length(posconsts)
     if (verbose %in% c(2,12)) attr(D, "constant_rows") <-
         list(design_name=Dnam, row_set_list=posconsts)
+print(D)
     return(D)
   }
 
@@ -238,6 +249,7 @@ maxconstant <- function(D, verbose=0, remove=FALSE, one_is_enough=FALSE, dupchec
     else{
       ## place constant rows in front
       D <- D[c(posconsts, setdiff(1:N, posconsts)),]
+      attr(D, "nconst") <- length(posconsts)
     }
     ## verbosity attributes for output object
     if (verbose %in% c(2,12)) attr(D, "constant_rows") <-
@@ -283,7 +295,9 @@ maxconstant <- function(D, verbose=0, remove=FALSE, one_is_enough=FALSE, dupchec
             D <- swapvals(D, whichnow, levs[j], levs[l]) ## bring first rows to lowest levels
           }
         }
-      }}}
+      }
+      attr(D, "nconst") <- nmaxconst
+      }}
   if (verbose %in% c(2,12))
     attr(D, "constant_rows") <-
     list(design_name = Dnam, row_set_list = maxclique)

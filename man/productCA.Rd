@@ -26,10 +26,12 @@ e.g., \code{one_is_enough=TRUE} in case of large \code{D1} and \code{D2}.}
 
 \item{c1}{for \code{generalized=TRUE}, number of constant rows at the top of \code{D1};
 specifying this (correctly) substantially speeds up the function
-for large \code{D1}}
+for large \code{D1}; if \code{D1} was pre-treated by \code{\link{maxconstant}},
+specifying \code{c1} is not necessary.}
 
 \item{c2}{for \code{generalized=TRUE}, number of constant rows at the top of \code{D2};
-specifying this substantially speeds up the function for large \code{D2},
+specifying this substantially speeds up the function for large \code{D2}
+(not needed if \code{D2} was pre-treated by \code{\link{maxconstant}}),
 if \code{D1} has fewer than \code{v} constant rows (ignored otherwise)}
 
 \item{check}{logical; if TRUE, checks required strength of ingoing CAs
@@ -43,8 +45,11 @@ from \code{N+M} to a run size between \code{N+M-v} and \code{N+M-2}, depending
 on the number of constant rows.}
 }
 \value{
-Function \code{productCA} returns a CA(N + M -  min(v, s+r), 2, kl, v) (matrix of class \code{ca}).\cr
+Function \code{productCA} returns a CA(N + M -  min(v, s+r), 2, kl, v)
+(matrix of class \code{ca}) with its constant rows assembled at the top.\cr
 Function \code{productCA_raw} returns the simple (N + M) x (k*l) direct product of its two arguments.
+Function \code{dpCA} returns the best array obtainable from \code{productCA}
+for \code{k} columns in \code{v} levels (based on \code{\link{DPcat}}).
 }
 \description{
 Functions to construct a CA from a (generalized) direct product of two ingoing CAs

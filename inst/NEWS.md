@@ -20,6 +20,10 @@ Ongoing, work in progress since latest release
    by human pattern recognition guessing); run size at present not better than 
    for k=54 because the ingredient bestCA(2,51,6) is worse than possible
  - updated PCAcat and DPcat to use more candidate arrays
+ - added an attribute "nconst" to output from maxconstant, and added tests 
+   for it
+ - updated productCA to move constant rows to the front and store an nconst 
+   attribute with the output array
  - modified createCS_LCDST to take the best CA for f>2 (i.e., no longer rely on 
    CAEX for f=3), and to also allow fuse and derive for this purpose
  - modified N_CS_LCDST to always rely on current best N instead of 
@@ -33,7 +37,8 @@ Ongoing, work in progress since latest release
    but needs to be checked with more ingredients than are currently included
    for complex situations
  - implemented the construction that was contributed by Jayden Ling 
-   to the Smolen repository
+   to the Smolen repository (construction itself not proven by a human,
+   but each implemented array verified)
  - bug fix: the use of CA_to_PCA_c messed up cases for which tryhard=TRUE 
    quickly found k1=k-1. Use in SCA_MS and SCA_LCDST has been modified
    to include nocafast=TRUE.

@@ -29,6 +29,7 @@ dupcheck=FALSE, nocafast=FALSE, ...)
 \value{
 an equivalent version of \code{D} that has as many constant rows as possible,
 located at the start of the array, or removed in case of \code{remove=TRUE}. \cr
+The returned matrix has an attribute \code{nconst} that holds the number of constant rows.
 For \code{verbose=2}, the attribute \code{constant_rows} is attached to the returned object;
 it is a list with elements \code{design_name} and \code{row_set}, where the latter
 contains the row numbers in the original design of the rows that were moved to the front.

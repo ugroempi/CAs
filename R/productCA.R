@@ -18,9 +18,11 @@
 #' @param D2 an M x l CA of strength 2 with v levels
 #' @param c1 for \code{generalized=TRUE}, number of constant rows at the top of \code{D1};
 #'           specifying this (correctly) substantially speeds up the function
-#'           for large \code{D1}
+#'           for large \code{D1}; if \code{D1} was pre-treated by \code{\link{maxconstant}},
+#'           specifying \code{c1} is not necessary.
 #' @param c2 for \code{generalized=TRUE}, number of constant rows at the top of \code{D2};
-#'           specifying this substantially speeds up the function for large \code{D2},
+#'           specifying this substantially speeds up the function for large \code{D2}
+#'           (not needed if \code{D2} was pre-treated by \code{\link{maxconstant}}),
 #'           if \code{D1} has fewer than \code{v} constant rows (ignored otherwise)
 #' @param check logical; if TRUE, checks required strength of ingoing CAs
 #'           (may substantially increase run time for large CAs)
@@ -57,8 +59,11 @@
 #' functions, e.g., \code{\link{productPCA}}.
 #' It works on any pair of numeric matrices that do not need to be integer-valued or CAs (see Examples Section).
 #'
-#' @returns Function \code{productCA} returns a CA(N + M -  min(v, s+r), 2, kl, v) (matrix of class \code{ca}).\cr
+#' @returns Function \code{productCA} returns a CA(N + M -  min(v, s+r), 2, kl, v)
+#' (matrix of class \code{ca}) with its constant rows assembled at the top.\cr
 #' Function \code{productCA_raw} returns the simple (N + M) x (k*l) direct product of its two arguments.
+#' Function \code{dpCA} returns the best array obtainable from \code{productCA}
+#' for \code{k} columns in \code{v} levels (based on \code{\link{DPcat}}).
 #'
 #' @references Colbourn and Torres-Jimenez (2013)
 #'
@@ -166,7 +171,29 @@ productCA <- function(D1, D2, c1=NA, c2=NA, check=FALSE, dupremove=TRUE, general
   k <- ncol(D1);
   l <- ncol(D2)
   if (generalized){
+    if (!is.null(nc1 <- attr(D1, "nconst"))){
+       if (!length(unique(D1[nc1,]))==1){
+         message("invalid nconst attribute ignored")
+         nc1 <- NULL
+       }
+      if (!is.na(c1)){
+          if (c1<nc1){
+            message("smaller c1 ignored in favor of larger nconst attribute")
+            c1 <- NA
+          }
+          if (c1 > nc1){
+            if (!length(unique(D1[c1,]))==1)
+              message("too large c1 ignored in favor of nconst attribute")
+            else {
+              nc1 <- c1
+              message("attribute nconst overwritten by c1")
+            }
+            }
+          }
+      c1 <- NA  ## no longer needed
+    }
     if (!is.na(c1) && length(unique(D1[c1,]))==1) nc1 <- c1 else{
+      if (is.null(nc1))
       D1 <- maxconstant(D1, verbose=2, ...)
       nc1 <- length(attr(D1, "constant_rows")$row_set_list)
     }
@@ -199,8 +226,10 @@ productCA <- function(D1, D2, c1=NA, c2=NA, check=FALSE, dupremove=TRUE, general
 
   ## product with up to v disjoint constant rows removed
   aus <- productCA_raw(D1, D2)
-  constrows <- which(apply(aus, 1, function(obj) length(unique(obj))==1))
   if (dupremove) aus <- unique(aus)
+  constrows <- which(apply(aus, 1, function(obj) length(unique(obj))==1))
+  aus <- aus[c(constrows, setdiff(1:nrow(aus), constrows)),]
   attr(aus, "Call") <- Call
+  attr(aus, "nconst") <- length(constrows)
   aus
 }
